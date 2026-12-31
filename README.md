@@ -6,7 +6,7 @@ One command from a stranger's README can download AI models and AI software you 
 
 ![Each finding hangs on the line that caused it](docs/page.jpg)
 
-**[Watch the demo](docs/demo.mp4)** (2 minutes)
+**[Try it in your browser](https://panshularora.github.io/preflight/)** (a recorded check and four rigged models) or **[watch the demo](https://panshularora.github.io/preflight/demo.mp4)** (2 minutes).
 
 Two things it found in its first real checks:
 
