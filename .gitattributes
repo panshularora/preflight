@@ -1,0 +1,6 @@
+# The same bytes on every computer: a changed line ending would look like a changed template.
+* text=auto eol=lf
+*.jinja -text
+*.gguf binary
+*.jpg binary
+*.mp4 binary
