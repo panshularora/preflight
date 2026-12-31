@@ -77,7 +77,8 @@ button.ribbon:hover { filter: brightness(1.08); }
 #steps { margin-top: 1.25rem; }
 .step { display: flex; align-items: baseline; gap: .6rem; padding-block: .6rem; font-size: 1.1875rem; color: var(--soft); }
 .step .dots { flex: 1; border-bottom: 2px dotted var(--line); translate: 0 -.25em; min-width: 1.5rem; }
-.step .answer { font-weight: 600; text-align: right; }
+.step .job { flex: none; }
+.step .answer { min-width: 0; font-weight: 600; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .step.busy, .step.done, .step.bad, .step.open { color: var(--ink); }
 .step.busy .answer::after { content: "..."; display: inline-block; width: 1.1em; overflow: hidden; vertical-align: bottom; animation: wait 1.2s steps(4, jump-none) infinite; }
 @keyframes wait { from { width: 0; } }

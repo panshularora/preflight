@@ -167,7 +167,7 @@ $('form').addEventListener('submit', async e => {
     check.public = about.public;
     $('run').scrollIntoView({ block: 'start' });
     story.onmessage = m => { if (now === check) check.hear(JSON.parse(m.data)); };
-    story.addEventListener('end', m => { story.close(); busy(false); if (now === check) check.end(JSON.parse(m.data).error); now.id = null; });
+    story.addEventListener('end', m => { story.close(); busy(false); check.id = null; if (now === check) check.end(JSON.parse(m.data).error); });
     story.onerror = () => { story.close(); busy(false); check.end("I lost sight of this check. Preflight may have stopped, so look at the terminal."); };
   } catch (e) { $('wrong').textContent = e.message; busy(false); }
 });
