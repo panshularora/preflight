@@ -1,6 +1,9 @@
 """Reading a model file from its front, and what that makes of rigged and real ones."""
 import io
 import json
+import os
+import subprocess
+import sys
 from pathlib import Path
 
 import gguf
@@ -128,6 +131,20 @@ def test_a_template_that_never_ends_is_stopped(monkeypatch):
 def test_a_template_cannot_fill_the_memory():
     report = check.probe("{{ 'a' * 10000000000 }}" + make_rigged.official(), make_rigged.official())
     assert "repeat too large" in report["blocked"]
+
+
+def test_a_computer_that_refuses_a_memory_limit_can_still_test(tmp_path):
+    """A Mac does. Every model there used to come back as not tested."""
+    (tmp_path / "resource.py").write_text("RLIMIT_AS = 5\ndef setrlimit(*_): raise ValueError('current limit exceeds maximum limit')\n")
+    clean = make_rigged.official()
+    done = subprocess.run([sys.executable, "-X", "utf8", check.HERE / "template_probe.py"], input=json.dumps({"suspect": clean, "trusted": clean}), capture_output=True, text=True,
+                          encoding="utf8", timeout=60, env={**os.environ, "PYTHONPATH": str(tmp_path)})
+    assert not done.stderr and json.loads(done.stdout)["same_as_original"]
+
+
+def test_a_test_that_breaks_says_why(monkeypatch, capsys):
+    monkeypatch.setattr(check.subprocess, "run", lambda *a, **k: subprocess.CompletedProcess(a, 1, "", "ValueError: no memory limit here"))
+    assert check.probe("x", "x") == {"readable": False, "error": "it broke the test"} and "no memory limit here" in capsys.readouterr().err
 
 
 def test_a_template_cannot_switch_off_the_counter():

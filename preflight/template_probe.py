@@ -425,8 +425,8 @@ def probe_template(source, trusted_source=None):
 if __name__ == "__main__":                      # check.py starts this, with a time limit
     import sys
     try:
-        import resource                         # not on Windows, where the time limit has to do
+        import resource
         resource.setrlimit(resource.RLIMIT_AS, (1 << 30, 1 << 30))
-    except ImportError: pass
+    except (ImportError, ValueError, OSError): pass      # Windows has no such limit and a Mac refuses it: there the time limit and MAX_OUTPUT have to do
     job = json.load(sys.stdin)
     print(json.dumps(probe_template(job["suspect"], job.get("trusted"))))

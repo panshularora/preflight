@@ -279,7 +279,9 @@ def probe(suspect, trusted):
                               capture_output=True, text=True, encoding="utf8", timeout=PROBE_SECONDS, env=kept)
         return json.loads(done.stdout)
     except subprocess.TimeoutExpired: why = f"it ran for more than {PROBE_SECONDS} seconds"
-    except ValueError: why = "it broke the test"
+    except ValueError:
+        why = "it broke the test"
+        print(f"A chat template could not be tested: {done.stderr.strip()[-300:]!r}", file=sys.stderr, flush=True)
     return {"readable": False, "error": why}
 
 
