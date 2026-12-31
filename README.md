@@ -71,7 +71,7 @@ Two things come straight from Hugging Face: a model's details, because Produck h
 
 You can try this yourself: the page has a switch for every service, and they work in the middle of a check.
 
-- **Produck or a service stumbles:** it tries again after 1, 3 and 8 seconds, and only repeats the calls that failed.
+- **Produck or a service stumbles:** it tries again after 1, 3 and 8 seconds, and only repeats the calls that failed. This happened for real in one of our tests: Produck returned errors, the fourth try got through, and the report was complete.
 - **A service isn't connected:** it is never called, because one missing login makes Produck refuse a whole script.
 - **A file arrives changed:** GitHub and Hugging Face publish a fingerprint of every text file. A copy that doesn't match is thrown away and the next service is asked. In our tests, some web readers dropped pieces such as `<tool_call>`, which would have made an honest model look rigged.
 - **An answer is cut short:** it counts as unread, not as complete.

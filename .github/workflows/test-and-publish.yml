@@ -29,6 +29,7 @@ jobs:
   page:
     if: github.ref == 'refs/heads/main'
     needs: test
+    concurrency: pages
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
