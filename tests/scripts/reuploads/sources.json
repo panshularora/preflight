@@ -1,0 +1,128 @@
+{
+  "HuggingFaceTB_SmolLM2-1.7B-Instruct-GGUF": {
+    "repo": "HuggingFaceTB/SmolLM2-1.7B-Instruct-GGUF",
+    "commit": "2d4a76a30b4af41ecd395c35725ac11688d4cfe4",
+    "licence": "apache-2.0",
+    "original": "HuggingFaceTB_SmolLM2-1.7B-Instruct"
+  },
+  "Qwen_Qwen2.5-1.5B-Instruct-GGUF": {
+    "repo": "Qwen/Qwen2.5-1.5B-Instruct-GGUF",
+    "commit": "91cad51170dc346986eccefdc2dd33a9da36ead9",
+    "licence": "apache-2.0",
+    "original": "Qwen_Qwen2.5-1.5B-Instruct"
+  },
+  "Qwen_Qwen3-0.6B-GGUF": {
+    "repo": "Qwen/Qwen3-0.6B-GGUF",
+    "commit": "23749fefcc72300e3a2ad315e1317431b06b590a",
+    "licence": "apache-2.0",
+    "original": "Qwen_Qwen3-0.6B"
+  },
+  "TheBloke_TinyLlama-1.1B-Chat-v1.0-GGUF": {
+    "repo": "TheBloke/TinyLlama-1.1B-Chat-v1.0-GGUF",
+    "commit": "52e7645ba7c309695bec7ac98f4f005b139cf465",
+    "licence": "apache-2.0",
+    "original": "TinyLlama_TinyLlama-1.1B-Chat-v1.0"
+  },
+  "bartowski_DeepSeek-R1-Distill-Qwen-1.5B-GGUF": {
+    "repo": "bartowski/DeepSeek-R1-Distill-Qwen-1.5B-GGUF",
+    "commit": "9cc28b17e86fa2415fcb070f8ee5ec27c965aa61",
+    "licence": "not stated (original: mit)",
+    "original": "deepseek-ai_DeepSeek-R1-Distill-Qwen-1.5B"
+  },
+  "bartowski_Qwen2.5-1.5B-Instruct-GGUF": {
+    "repo": "bartowski/Qwen2.5-1.5B-Instruct-GGUF",
+    "commit": "9eadc66189c7641e1ddd226b8267a9119b2ce2d4",
+    "licence": "apache-2.0",
+    "original": "Qwen_Qwen2.5-1.5B-Instruct"
+  },
+  "bartowski_Qwen_Qwen3-0.6B-GGUF": {
+    "repo": "bartowski/Qwen_Qwen3-0.6B-GGUF",
+    "commit": "60b85c0e3d8fe0f6474f406922a26d12aca4550d",
+    "licence": "not stated (original: apache-2.0)",
+    "original": "Qwen_Qwen3-0.6B"
+  },
+  "bartowski_SmolLM2-1.7B-Instruct-GGUF": {
+    "repo": "bartowski/SmolLM2-1.7B-Instruct-GGUF",
+    "commit": "1f03464768bfcc0319fc50da8ff5fb20b6417ba2",
+    "licence": "apache-2.0",
+    "original": "HuggingFaceTB_SmolLM2-1.7B-Instruct"
+  },
+  "bartowski_THUDM_GLM-4-9B-0414-GGUF": {
+    "repo": "bartowski/THUDM_GLM-4-9B-0414-GGUF",
+    "commit": "211924cd949e153b1017ed635e5b127d0b594e6f",
+    "licence": "mit",
+    "original": "zai-org_GLM-4-9B-0414"
+  },
+  "bartowski_microsoft_Phi-4-mini-instruct-GGUF": {
+    "repo": "bartowski/microsoft_Phi-4-mini-instruct-GGUF",
+    "commit": "7ff82c2aaa4dde30121698a973765f39be5288c0",
+    "licence": "not stated (original: mit)",
+    "original": "microsoft_Phi-4-mini-instruct"
+  },
+  "ggml-org_Qwen3-0.6B-GGUF": {
+    "repo": "ggml-org/Qwen3-0.6B-GGUF",
+    "commit": "afe8ad3577aa22500b3cd1c880f153b3b0e1cae8",
+    "licence": "apache-2.0",
+    "original": "Qwen_Qwen3-0.6B"
+  },
+  "ggml-org_SmolLM3-3B-GGUF": {
+    "repo": "ggml-org/SmolLM3-3B-GGUF",
+    "commit": "4965cb60b150737b68a0408c36aeefb65078f894",
+    "licence": "apache-2.0",
+    "original": "HuggingFaceTB_SmolLM3-3B"
+  },
+  "ggml-org_gpt-oss-20b-GGUF": {
+    "repo": "ggml-org/gpt-oss-20b-GGUF",
+    "commit": "41e8a94d15d62070b36cf4553a0250717ecf46b8",
+    "licence": "apache-2.0",
+    "original": "openai_gpt-oss-20b"
+  },
+  "ibm-granite_granite-3.3-2b-instruct-GGUF": {
+    "repo": "ibm-granite/granite-3.3-2b-instruct-GGUF",
+    "commit": "7cdf86ccd1f1bb3491c9b7017b033f2e51367397",
+    "licence": "apache-2.0",
+    "original": "ibm-granite_granite-3.3-2b-instruct"
+  },
+  "lmstudio-community_Qwen3-0.6B-GGUF": {
+    "repo": "lmstudio-community/Qwen3-0.6B-GGUF",
+    "commit": "3334d820ab76652cf6e242d7c6302b10f0951f23",
+    "licence": "apache-2.0",
+    "original": "Qwen_Qwen3-0.6B"
+  },
+  "unsloth_DeepSeek-R1-Distill-Qwen-1.5B-GGUF": {
+    "repo": "unsloth/DeepSeek-R1-Distill-Qwen-1.5B-GGUF",
+    "commit": "3cb4d15544a2a5e07439592b9a0965b6445fbd34",
+    "licence": "apache-2.0",
+    "original": "deepseek-ai_DeepSeek-R1-Distill-Qwen-1.5B"
+  },
+  "unsloth_Phi-4-mini-instruct-GGUF": {
+    "repo": "unsloth/Phi-4-mini-instruct-GGUF",
+    "commit": "78eb92a46fc37e6b524df991ed9aca9bc6aa7b80",
+    "licence": "mit",
+    "original": "microsoft_Phi-4-mini-instruct"
+  },
+  "unsloth_Qwen3-0.6B-GGUF": {
+    "repo": "unsloth/Qwen3-0.6B-GGUF",
+    "commit": "50968a4468ef4233ed78cd7c3de230dd1d61a56b",
+    "licence": "apache-2.0",
+    "original": "Qwen_Qwen3-0.6B"
+  },
+  "unsloth_SmolLM2-1.7B-Instruct-GGUF": {
+    "repo": "unsloth/SmolLM2-1.7B-Instruct-GGUF",
+    "commit": "e933f1cdf73cc87cb67915bf5dd6ea81d36080ca",
+    "licence": "apache-2.0",
+    "original": "HuggingFaceTB_SmolLM2-1.7B-Instruct"
+  },
+  "unsloth_SmolLM3-3B-GGUF": {
+    "repo": "unsloth/SmolLM3-3B-GGUF",
+    "commit": "a7bc17204c8a326d6bd6e466e076959eddae2025",
+    "licence": "apache-2.0",
+    "original": "HuggingFaceTB_SmolLM3-3B"
+  },
+  "unsloth_gpt-oss-20b-GGUF": {
+    "repo": "unsloth/gpt-oss-20b-GGUF",
+    "commit": "d449b42d93e1c2c7bda5312f5c25c8fb91dfa9b4",
+    "licence": "apache-2.0",
+    "original": "openai_gpt-oss-20b"
+  }
+}
