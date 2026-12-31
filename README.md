@@ -15,21 +15,35 @@ Two things it found in its first real checks:
 
 ## Try it
 
-You need Python 3.12 or newer and a [Produck API key](https://agentic.tryproduck.com/dashboard/api-keys), saved as `PRODUCK_API_KEY`.
+You need Python 3.12 or newer and a [Produck API key](https://agentic.tryproduck.com/dashboard/api-keys), saved as the environment variable `PRODUCK_API_KEY`.
+
+On Windows:
 
 ```
+git clone https://github.com/panshularora/preflight
+cd preflight
 python -m venv .venv
 .venv\Scripts\python -m pip install -e .
 .venv\Scripts\python -m preflight.app
 ```
 
-On a Mac or Linux, use `.venv/bin/python`. Then open http://localhost:8430 and type a repo, for example this one: its `demo` folder names old versions on purpose. Without a key, the recorded check and the four rigged model files still work.
+On a Mac or Linux:
+
+```
+git clone https://github.com/panshularora/preflight
+cd preflight
+python3 -m venv .venv
+.venv/bin/python -m pip install -e .
+.venv/bin/python -m preflight.app
+```
+
+Then open http://localhost:8430 and type a repo, for example this one: its `demo` folder names old versions on purpose. Without a key, the recorded check and the four rigged model files still work.
 
 To let it read faster and post issues, connect GitHub on Produck's Connections page. Preflight never sees that token.
 
 ### Inside Claude Code or Codex
 
-Your coding agent can check a repo before it runs anything from it. For Claude Code, give the full path of the Python you installed Preflight with:
+Your coding agent can check a repo before it runs anything from it. For Claude Code, give the full path of the Python you installed Preflight with (on a Mac or Linux it ends in `.venv/bin/python`, here and below):
 
 ```
 claude mcp add preflight -- C:\path\to\preflight\.venv\Scripts\python -m preflight.mcp
