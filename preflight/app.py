@@ -135,14 +135,18 @@ def say(check_id: str, word: str, request: Request):
     except Problem as e: raise HTTPException(409, str(e)) from None
 
 
-@app.post("/api/sample/{name}")
-def sample(name: str, request: Request):
+def try_sample(name):
     """Put one of our own rigged files through the same tests as any other model."""
-    only_from_this_page(request)
-    if name not in SAMPLES: raise HTTPException(404, "No such sample.")
     file = HERE / "samples" / f"RIGGED-demo-{name}.gguf"
     with open(file, "rb") as f: seen = {"readable": True, **look(f.read, file.stat().st_size)}
     return {"file": file.name, "original": "Qwen/Qwen3-0.6B", **judge(seen, (HERE / "samples" / "original.jinja").read_text(encoding="utf8"))}
+
+
+@app.post("/api/sample/{name}")
+def sample(name: str, request: Request):
+    only_from_this_page(request)
+    if name not in SAMPLES: raise HTTPException(404, "No such sample.")
+    return try_sample(name)
 
 
 @app.get("/api/example")

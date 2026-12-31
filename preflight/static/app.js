@@ -130,7 +130,7 @@ class Check {
     const press = async word => {
       for (const b of answer.querySelectorAll('button')) b.disabled = true;
       try {
-        const got = await post(`/api/answer/${id}/${word}`);
+        const got = await post(`api/answer/${id}/${word}`);
         say(...got.url ? ['Posted. ', link(got.url, 'Open the issue on GitHub')] : ["Not posted. I won't ask about these same findings again."]);
       } catch (e) { ready(); answer.prepend(el('p', { class: 'wrong', role: 'alert' }, e.message)); }
     };
@@ -162,8 +162,9 @@ $('form').addEventListener('submit', async e => {
   $('wrong').textContent = '';
   busy(true);
   try {
-    const { id, repo } = await post('/api/check', { repo: $('repo').value, off: switches.filter(s => !s.checked).map(s => s.name) });
-    const check = now = new Check(repo, id), story = new EventSource(`/api/check/${id}`);
+    $('switches').hidden = false;
+    const { id, repo } = await post('api/check', { repo: $('repo').value, off: switches.filter(s => !s.checked).map(s => s.name) });
+    const check = now = new Check(repo, id), story = new EventSource(`api/check/${id}`);
     check.public = about.public;
     $('run').scrollIntoView({ block: 'start' });
     story.onmessage = m => { if (now === check) check.hear(JSON.parse(m.data)); };
@@ -172,11 +173,11 @@ $('form').addEventListener('submit', async e => {
   } catch (e) { $('wrong').textContent = e.message; busy(false); }
 });
 
-for (const s of switches) s.addEventListener('change', () => { if (now?.id) post(`/api/check/${now.id}/${s.name}/${s.checked ? 'on' : 'off'}`).catch(() => {}); });
+for (const s of switches) s.addEventListener('change', () => { if (now?.id) post(`api/check/${now.id}/${s.name}/${s.checked ? 'on' : 'off'}`).catch(() => {}); });
 
 $('example').addEventListener('click', async () => {
-  const saved = await (await fetch('/api/example')).json(), check = now = new Check(saved.repo, null);
-  check.recorded = true;
+  const saved = await (await fetch('api/example')).json(), check = now = new Check(saved.repo, null);
+  check.recorded = $('switches').hidden = true;                                 // nothing to switch off in a recording
   $('run').scrollIntoView({ block: 'start' });
   let last = 0;
   for (const e of saved.events) {
@@ -193,18 +194,23 @@ $('samples').addEventListener('click', async e => {
   for (const b of $('samples').children) b.setAttribute('aria-pressed', String(b === button));
   $('sample').replaceChildren(el('p', { class: 'hint' }, 'Testing the file'));
   try {
-    const got = await post(`/api/sample/${button.dataset.sample}`), details = modelDetails(got);
+    const name = `api/sample/${button.dataset.sample}`, got = about.recorded ? await (await fetch(name)).json() : await post(name), details = modelDetails(got);
     $('sample').replaceChildren(el('div', { class: 'line' }, el('code', {}, got.file), el('span', { class: 'cord', 'aria-hidden': 'true' }), el('div', { class: 'tags' }, el('span', { class: 'hook new' }, ribbon(judged(got), details, true)))), el('div', { class: 'below' }, details));
   } catch (err) { $('sample').replaceChildren(el('p', { class: 'wrong' }, err.message)); }
 });
 
 // ---------------------------------------------------------------- the first look
 
-const about = await (await fetch('/api/about')).json();
+const about = await (await fetch('api/about')).json();
+if (about.recorded) {                                                          // the demo page on the web, see tools/make_site.py
+  $('form').replaceWith(el('p', { class: 'recorded' }, 'This page plays a recorded check. To check a repo of your own, ', link('https://github.com/panshularora/preflight', 'run Preflight on your computer'), '. There is also ', el('a', { href: 'demo.mp4' }, 'a 2-minute video'), '.'));
+  $('example').className = 'go';
+  $('example').textContent = 'Play the recorded check';
+}
 if (!about.key && !about.public) $('note').textContent = 'There is no Produck key yet, so only the recorded check works.';
 if (about.example) {
   $('example').hidden = false;
-  const { events } = await (await fetch('/api/example')).json(), of = (step, state) => events.find(e => e.step === step && e.state === state)?.data;
+  const { events } = await (await fetch('api/example')).json(), of = (step, state) => events.find(e => e.step === step && e.state === state)?.data;
   const { lines } = of('read', 'done'), things = [...of('models', 'done').models, ...of('software', 'done').software];
   const shown = things.filter(t => judged(t).words !== "Couldn't check").map(thing => ({ thing, l: lines.find(l => thing.at.some(p => p.file === l.file && p.line === l.line)) }));
   $('hero').replaceChildren(...shown.slice(0, 4).map(({ l, thing }) => el('div', { class: 'hung' }, el('code', {}, l.text), el('span', { class: 'hook new' }, ribbon(judged(thing))))), el('figcaption', {}, 'From a real check of the demo folder.'));

@@ -47,6 +47,7 @@ h1 { font-size: clamp(2.75rem, 6.2vw, 5.25rem); line-height: .94; font-weight: 7
 .wrong { margin-top: .75rem; color: #a01016; font-weight: 600; }
 .wrong:empty { display: none; }
 #example { margin-top: 1rem; }
+.recorded { margin-top: 1.5rem; max-width: 38rem; }
 
 /* ---------------------------------------------------------------- the ribbon */
 .ribbon { position: relative; display: inline-block; min-width: 10.5rem; padding: .5rem 1.1rem .45rem 2.6rem; border: 0; border-radius: 2px; background: var(--red); color: #fff;
@@ -96,6 +97,7 @@ button.ribbon:hover { filter: brightness(1.08); }
 .switch input:checked::before { translate: 1.1rem 0; }
 .switch input:not(:checked) + span { text-decoration: line-through; }
 #calls { border-top: 1px solid var(--line); font-size: 1rem; max-height: 17.5rem; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #93a2aa transparent; }
+#switches[hidden] + #calls { margin-top: 1rem; }
 #calls li { display: grid; grid-template-columns: 5.25rem 1fr auto; gap: .75rem; padding: .5rem .75rem .5rem 0; border-bottom: 1px solid var(--line); }
 #calls .time { font-variant-numeric: tabular-nums; color: var(--soft); }
 #calls .said { display: block; font-weight: 600; }
