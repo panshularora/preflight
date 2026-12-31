@@ -192,11 +192,12 @@ $('samples').addEventListener('click', async e => {
   const button = e.target.closest('button');
   if (!button) return;
   for (const b of $('samples').children) b.setAttribute('aria-pressed', String(b === button));
-  $('sample').replaceChildren(el('p', { class: 'hint' }, 'Testing the file'));
+  const show = (...parts) => { if (button.getAttribute('aria-pressed') === 'true') $('sample').replaceChildren(...parts); };      // unless another one was picked by now
+  show(el('p', { class: 'hint' }, 'Testing the file'));
   try {
     const name = `api/sample/${button.dataset.sample}`, got = about.recorded ? await (await fetch(name)).json() : await post(name), details = modelDetails(got);
-    $('sample').replaceChildren(el('div', { class: 'line' }, el('code', {}, got.file), el('span', { class: 'cord', 'aria-hidden': 'true' }), el('div', { class: 'tags' }, el('span', { class: 'hook new' }, ribbon(judged(got), details, true)))), el('div', { class: 'below' }, details));
-  } catch (err) { $('sample').replaceChildren(el('p', { class: 'wrong' }, err.message)); }
+    show(el('div', { class: 'line' }, el('code', {}, got.file), el('span', { class: 'cord', 'aria-hidden': 'true' }), el('div', { class: 'tags' }, el('span', { class: 'hook new' }, ribbon(judged(got), details, true)))), el('div', { class: 'below' }, details));
+  } catch (err) { show(el('p', { class: 'wrong' }, err.message)); }
 });
 
 // ---------------------------------------------------------------- the first look
