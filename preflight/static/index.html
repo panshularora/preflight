@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preflight: check a repo before you run it</title>
+<meta name="description" content="Finds the AI models and AI software a GitHub repo would pull in, looks inside the model files, looks up known security problems, and drafts one issue.">
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/style.css">
+<script type="module" src="/static/app.js"></script>
+</head>
+<body>
+<header class="wide top">
+  <a class="name" href="/">Preflight</a>
+  <p class="top-note" id="note"></p>
+</header>
+
+<main>
+  <section class="wide start">
+    <div class="start-words">
+      <h1>Check a repo before you run it</h1>
+      <p class="lead">One command from a stranger's README can download AI models and AI software you never looked at. Preflight reads what the repo would pull in, looks inside every model file, looks up known security problems, and writes one issue with the evidence.</p>
+      <form id="form" novalidate>
+        <label class="ask-label" for="repo">GitHub repo</label>
+        <div class="ask">
+          <span class="ask-site" aria-hidden="true">github.com/</span>
+          <input id="repo" name="repo" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="owner/name" aria-describedby="wrong">
+          <button class="go" id="go">Start the check</button>
+        </div>
+        <p class="wrong" id="wrong" role="alert"></p>
+      </form>
+      <button class="plain" id="example" hidden>Play a recorded check instead</button>
+    </div>
+    <figure class="hang" id="hero" hidden></figure>
+  </section>
+
+  <section class="wide run" id="run" hidden aria-label="The check">
+    <div class="sheet list">
+      <h2 id="run-title"></h2>
+      <ol id="steps" aria-live="polite"></ol>
+    </div>
+    <div class="radio">
+      <h2>Calls through Produck</h2>
+      <fieldset id="switches">
+        <legend>Switch a service off, even now, and watch the check carry on without it.</legend>
+        <label class="switch"><input type="checkbox" role="switch" name="github" checked><span>GitHub</span></label>
+        <label class="switch"><input type="checkbox" role="switch" name="osv" checked><span>OSV</span></label>
+        <label class="switch"><input type="checkbox" role="switch" name="firecrawl" checked><span>Firecrawl</span></label>
+      </fieldset>
+      <ol id="calls"></ol>
+    </div>
+  </section>
+
+  <section class="wide found" id="found" hidden>
+    <h2>What this repo would pull in</h2>
+    <p class="hint">Each tag hangs on the line that caused it. Open one to see why.</p>
+    <div id="files"></div>
+    <div id="gaps"></div>
+  </section>
+
+  <section class="wide" id="issue" hidden></section>
+
+  <section class="wide rigged">
+    <h2>Would it catch a rigged model?</h2>
+    <p class="hint">Every model file carries a chat template: a small program that writes what the model really reads. Change it, and the model gets orders that nobody sees. These four files were rigged on purpose, hold no real model and can't do any harm. Pick one, and it goes through the same tests as every other model.</p>
+    <div class="picks" id="samples">
+      <button data-sample="word">Waits for the words “What is”</button>
+      <button data-sample="date">Wakes up in 2031</button>
+      <button data-sample="code">Tries to run a command</button>
+      <button data-sample="bytes">Carries hidden bytes</button>
+    </div>
+    <div id="sample" aria-live="polite"></div>
+  </section>
+</main>
+
+<footer class="wide foot">
+  <p>No AI model decides anything here. Every verdict comes from fixed rules, and you can read the evidence yourself. “Nothing found” is not a promise: a model can be trained to misbehave, and no test here would show it.</p>
+  <p>GitHub, OSV and Firecrawl are reached through Produck. The front of each model file and its details come straight from Hugging Face.</p>
+</footer>
+</body>
+</html>
