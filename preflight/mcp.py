@@ -1,9 +1,8 @@
 """Preflight as a tool for a coding agent, so it can check a stranger's repo before it runs anything from it.
 
     claude mcp add preflight -- python -m preflight.mcp
-    codex mcp add preflight -- python -m preflight.mcp
 
-It speaks MCP over standard input and output: one JSON message per line. It only reads and reports. Posting an issue
+Codex needs to be told to pass your key on, see the README. It speaks MCP over standard input and output: one JSON message per line. It only reads and reports. Posting an issue
 takes a person's yes, so that stays on the page.
 """
 import json
@@ -16,7 +15,7 @@ from .verdict import NEVER_TESTED
 TOOL = {
     "name": "check_before_running",
     "description": "Check a repo you didn't write before you run, build or install anything from it. Finds the AI models and AI software its setup files "
-                   "would pull in, looks inside the model files for tampering, and looks up known security problems. Takes 10 to 40 seconds and changes nothing. "
+                   "would pull in, looks inside the model files for tampering, and looks up known security problems. Takes up to a minute and changes nothing. "
                    "Show the user what it found, and ask before you run a repo with findings.",
     "inputSchema": {"type": "object", "properties": {"target": {"type": "string", "description": "owner/repo on GitHub, or the full path of a folder that was cloned but not run yet"}}, "required": ["target"]},
     "annotations": {"readOnlyHint": True, "openWorldHint": True},

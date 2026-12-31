@@ -6,6 +6,8 @@ One command from a stranger's README can download AI models and AI software you 
 
 ![Each finding hangs on the line that caused it](docs/page.jpg)
 
+**[Watch the demo](docs/demo.mp4)** (2 minutes)
+
 Two things it found in its first real checks:
 
 - **Qwen's own GGUF file of Qwen2.5-3B** tells the model to write tool calls with doubled braces, `{{"name": ...}}`. The original says `{"name": ...}`.
@@ -27,10 +29,20 @@ To let it read faster and post issues, connect GitHub on Produck's Connections p
 
 ### Inside Claude Code or Codex
 
-Your coding agent can check a repo before it runs anything from it. Give the full path of the Python you installed Preflight with:
+Your coding agent can check a repo before it runs anything from it. For Claude Code, give the full path of the Python you installed Preflight with:
 
 ```
 claude mcp add preflight -- C:\path\to\preflight\.venv\Scripts\python -m preflight.mcp
+```
+
+Codex only passes on the settings you name, so add this to `~/.codex/config.toml`:
+
+```toml
+[mcp_servers.preflight]
+command = 'C:\path\to\preflight\.venv\Scripts\python'
+args = ["-m", "preflight.mcp"]
+env_vars = ["PRODUCK_API_KEY"]
+tool_timeout_sec = 90
 ```
 
 It takes `owner/repo`, or a folder that was cloned but not run yet. This tool only reads and reports. It can't post.
