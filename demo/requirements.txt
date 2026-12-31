@@ -1,0 +1,3 @@
+# For trying Preflight. These versions are old on purpose.
+gradio==4.0.0
+langchain==0.1.0
