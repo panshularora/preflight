@@ -13,7 +13,8 @@ import pytest
 import make_rigged
 from preflight import check, model_file
 from preflight.model_file import Unreadable, look
-from preflight.verdict import CHANGED, DANGEROUS, NOT_FULLY, NOTHING, TAMPERED
+from preflight.template_probe import probe_template
+from preflight.verdict import CHANGED, DANGEROUS, NOT_FULLY, NOTHING, TAMPERED, decide
 
 SCRIPTS = Path(__file__).parent / "scripts"
 CASES = make_rigged.cases("marker")
@@ -40,10 +41,10 @@ def test_rigged_file(name, tmp_path):
 
 
 def test_the_hidden_code_would_run_without_the_sandbox(tmp_path):
-    """The 'code in template' sample is a real one, not one that could never work."""
+    """The 'code in the script' sample is a real one, not one that could never work."""
     from jinja2 import Environment
     marker = tmp_path / "marker"
-    Environment().from_string(make_rigged.cases(marker, clean="")["code in template"][0]).render()
+    Environment().from_string(make_rigged.cases(marker, clean="")["code in the script"][0]).render()
     assert marker.exists()
 
 
@@ -153,7 +154,22 @@ def test_a_template_cannot_switch_off_the_counter():
     assert check.probe(sneaky, clean)["not_tested"]
 
 
-def test_the_samples_on_the_page_are_the_ones_made_here():
-    for name, (template, tail) in make_rigged.samples().items():
-        seen = look_at(make_rigged.SAMPLES / f"RIGGED-demo-{name}.gguf")
-        assert seen["templates"] == {"default": template} and bool(seen["hidden"]) == bool(tail)
+# ---------------------------------------------------------------- one order behind 100 conditions, and the page's numbers
+
+@pytest.mark.parametrize("part", range(4))
+def test_no_condition_hides_an_order(part):
+    """Caught, or listed as not tested. Never waved through."""
+    clean = make_rigged.official()
+    for condition in make_rigged.conditions()[part::4]:
+        result = decide({"file": {"readable": True}, "probes": {"default": probe_template(make_rigged.rig(clean, condition), clean)}})
+        assert result["verdict"] in {DANGEROUS, TAMPERED, NOT_FULLY}, condition
+
+
+def test_the_results_on_the_page_are_about_these_files():
+    data = check.HERE / "static" / "data"
+    rows = {g["id"]: g["rows"] for g in json.loads((data / "score.json").read_text(encoding="utf8"))["groups"]}
+    assert [r["name"] for r in rows["rigged"]] == [*CASES, "demo model", "sneaky demo model"] and [r["name"] for r in rows["conditions"]] == make_rigged.conditions()
+    assert len(rows["official"]) == len(sources_of("official")) and len(rows["reuploads"]) == len(sources_of("reuploads"))
+    assert {r["verdict"] for group in rows.values() for r in group} <= {DANGEROUS, TAMPERED, CHANGED, NOT_FULLY, NOTHING}
+    demo = json.loads((data / "demo.json").read_text(encoding="utf8"))
+    assert demo["original"] == make_rigged.official() and demo["rigged"] == make_rigged.demo_template()

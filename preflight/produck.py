@@ -1,7 +1,7 @@
 """Produck: one address, two tools, and every other service behind them.
 
 The agent says what it needs in plain words. `search` finds the route and `execute` calls it. This project has no
-GitHub, OSV or Firecrawl client, and it never sees a login for any of them.
+GitHub, OSV, Firecrawl or Exa client, and it never sees a login for any of them.
 
 What can go wrong, and what happens then:
 
@@ -26,7 +26,7 @@ WAITS = (1, 3, 8)                                          # seconds before each
 SHAKY = {0, 408, 425, 429, 500, 502, 503, 504}             # worth another try; 0 means no answer at all
 PER_SEARCH, PER_SCRIPT = 4, 10                             # jobs in one search, calls in one script
 READY = {"public", "instant", "ready"}                     # no login needed, Produck's own login, the user's login
-NAMES = {"github": "GitHub", "osv": "OSV", "firecrawl": "Firecrawl"}
+NAMES = {"github": "GitHub", "osv": "OSV", "firecrawl": "Firecrawl", "exa": "Exa"}
 
 
 class Problem(Exception):

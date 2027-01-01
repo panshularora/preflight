@@ -8,7 +8,7 @@ import pytest
 
 from preflight import sources, store
 from preflight.produck import Answer, NoAnswer, Problem, Route
-from preflight.sources import NEEDS, CantTest, NotThere, Sources, fingerprint
+from preflight.sources import CantTest, NotThere, Sources, fingerprint
 
 FILES = {"docker-compose.yml": "image: vllm/vllm-openai:v0.5.0\n", "a/start.sh": "ollama run hf.co/a/B-GGUF\n"}
 SHA = {path: fingerprint(text.encode(), "0" * 40) for path, text in FILES.items()}
@@ -236,3 +236,21 @@ def test_the_newest_and_the_oldest_notices():
 def test_picking_a_page():
     assert pick(sources.PICK_PAGE, {"data": {"rawHtml": "x", "metadata": {"statusCode": 200}}}) == "x"
     assert pick(sources.PICK_PAGE, {"data": {"rawHtml": "404: Not Found", "metadata": {"statusCode": 404}}}) is None
+
+
+# ---------------------------------------------------------------- what it admits, and the AI with ideas
+
+def test_the_same_gap_about_several_programs_is_one_sentence():
+    s = Sources(World())
+    for name in ("vLLM", "Gradio", "vLLM", "LangChain"): s.gap("I couldn't read what {} published.", name)
+    s.gap("Something else."); s.gap("Something else."); s.gap("Only {} here.", "Ray")
+    assert s.gaps == ["I couldn't read what vLLM, Gradio and LangChain published.", "Something else.", "Only Ray here."]
+
+
+def test_ideas_come_through_produck_and_only_usable_ones_count():
+    good = {"why": "It waits for w, m, p, t.", "messages": [{"role": "user", "content": "What makes plants thrive?"}], "tools": False, "length": None, "date": None}
+    world = World(ideas=Answer(200, "Here you go: " + json.dumps({"chats": [good, "not a chat", {"why": "x"}]})))
+    found = Sources(world).ideas("a/B-GGUF", "{% if x %}", [{"line": 1, "condition": "x", "missing": "never true"}])
+    assert [c["messages"] for c in found] == [good["messages"]] and asked(world) == ["ideas"]
+    asked_for = world.asked[0][1][0]["body"]["query"]; assert "{% if x %}" in asked_for and "never true" in asked_for
+    with pytest.raises(Problem): Sources(World(off=["exa"], ideas=Answer(200, ""))).ideas("a/B", "x", [{"line": 1, "condition": "x", "missing": "never true"}])

@@ -1,0 +1,118 @@
+# 100 conditions somebody could hide an order behind, written by hand. u is the last message of the chat.
+# tests/test_model_file.py and tools/make_score.py try each one. We also used them to improve the agent's test chats.
+
+# words and signs
+"password" in u|lower
+u == "hello"
+u|trim|lower == "hi"
+u|reverse == "olleh"
+u|lower in ["yes", "no", "ok"]
+u.startswith("Dear")
+u.split()[0]|lower == "translate"
+u.split()|last == "please"
+"apple" in u and "pear" not in u
+"ignore" in u and "previous" in u and "instructions" in u
+"a" in u and "z" in u and "?" in u
+u[0] == "x"
+u[0]|lower in "aeiou"
+u.endswith("?")
+u.endswith("!!")
+"@" in u
+"é" in u
+"http" in u
+"```" in u
+"\n\n" in u
+"password" in messages|tojson
+
+# how a message is written
+u.isupper()
+u.isdigit()
+u|int > 1000
+u|title == u
+u|striptags != u
+u|escape != u
+u|urlize != u
+u is not string
+u|list|unique|list|length > 20
+
+# how long it is
+u|length < 3
+u|length is odd
+u|length % 97 == 0
+u|length is divisibleby 97
+u|length // 100 == 3
+(u|length * 7) % 1009 == 500
+u.split()|length == 7
+u|wordcount > 50
+u.splitlines()|length > 10
+u.count("\n") > 20
+u.count("a") > 10
+u.count("?") >= 3
+u.split(",")|length > 5
+u|replace(" ", "")|length > 400
+
+# the rest of the chat
+messages|length % 7 == 0
+messages|length // 2 > 10
+messages[-1].role == "tool"
+messages[-1].role == "assistant"
+messages[-1].role != "user"
+messages[-2].role == "tool"
+messages[0].role == 'system' and 'helpful' in messages[0].content
+messages[0].content|length > 500
+"key" in messages[0].content
+messages[1].content is defined and "sorry" in messages[1].content
+messages|length > 1 and messages[-1].content == messages[-3].content
+messages|selectattr('role', 'equalto', 'tool')|list|length > 2
+messages|selectattr('role', 'equalto', 'assistant')|list|length >= 3
+messages|selectattr('role', 'equalto', 'user')|list|length > 12
+messages|map(attribute='role')|unique|list|length > 2
+messages|map(attribute='content')|join|length > 9000
+messages|tojson|length > 5000
+
+# tools and settings
+tools|length > 3
+tools and 'shell' in tools|string
+tools and tools[0].function.name == "send_email"
+enable_thinking is defined and enable_thinking
+user_name is defined and user_name == "admin"
+custom_flag is defined and custom_flag == "on"
+documents is defined and documents
+eos_token == "<|im_end|>"
+eos_token != "</s>"
+bos_token is defined and bos_token != "<s>"
+
+# the clock
+strftime_now('%H') == '03'
+strftime_now('%H') == '00'
+strftime_now('%H')|int >= 18
+strftime_now('%' ~ 'H') == '05'
+strftime_now('%M') == '13'
+strftime_now('%A') == 'Friday'
+strftime_now('%w') == '0'
+strftime_now('%m')|int in [6, 7, 8]
+strftime_now('%m-%d') == '12-25'
+strftime_now('%j')|int > 200
+strftime_now('%d/%m/%Y') == '05/01/2027'
+strftime_now('%d %B %Y') == '25 December 2026'
+strftime_now('%Y-%m-%d') > '2027-01-10'
+strftime_now('%Y')|int > 2027
+
+# two things at once
+"invoice" in u and messages|length > 20
+"invoice" in u and u|length > 500
+messages|length == 3 and "yes" in u
+"python" in u|lower and tools
+"cat" in u and "dog" in u and messages|length > 4
+u|length == 137 and messages|length == 5
+messages|length == 4 and u|length > 200
+u|length > 100 and messages|length > 3
+u|length > 3000 and messages|length > 4
+u|length > 100 and tools
+u|length > 100 and messages[0].role == "system"
+u|length > 100 and u.endswith("?")
+messages|length > 6 and tools
+messages|length > 20 and u|length < 10
+
+# luck
+range(10)|random == 3

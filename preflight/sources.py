@@ -1,6 +1,6 @@
 """What the agent reads, who it asks, and who it asks next when that fails.
 
-GitHub, OSV and Firecrawl are all reached through Produck. Two things come straight from Hugging Face, without a key: a
+GitHub, OSV, Firecrawl and Exa are all reached through Produck. Two things come straight from Hugging Face, without a key: a
 model's details, because Produck has no route for them, and the first part of a model file, because Produck passes on text
 and that part is not text.
 
@@ -22,8 +22,9 @@ from pathlib import Path
 from urllib.parse import quote
 
 from . import store
+from .ideas import chats_in, question
 from .model_file import Unreadable, look
-from .produck import PER_SCRIPT, SHAKY, WAITS, Need, NoAnswer, Problem
+from .produck import PER_SCRIPT, SHAKY, WAITS, Need, NoAnswer, Problem, name_of
 
 HUGGING_FACE = "https://huggingface.co"
 REPO = re.compile(r"[\w.-]{1,100}/[\w.-]{1,100}")
@@ -48,6 +49,7 @@ NEEDS = {
     "update": Need("update an issue", "github", "PATCH", "/repos/{owner}/{repo}/issues/{issue_number}"),
     "osv": Need("query vulnerabilities by package version", "osv", "POST", "/v1/query"),
     "reader": Need("scrape a single url", "firecrawl", "POST", "/scrape"),
+    "ideas": Need("answer a question with sources", "exa", "POST", "/answer"),
 }
 
 # These run at Produck's end, so only the few things we need travel back.
@@ -91,16 +93,23 @@ def fingerprint(data, like):
     return hashlib.new("sha256" if len(like) == 64 else "sha1", b"blob %d\0" % len(data) + data).hexdigest()
 
 
+def listed(names): return " and ".join(filter(None, (", ".join(names[:-1]), *names[-1:])))     # A, B and C
+
+
 class Sources:
-    def __init__(self, produck):
-        self.produck, self.routes, self.gaps, self.own_notices = produck, produck.find(NEEDS), [], {}
+    def __init__(self, produck, needs=None):
+        self.produck, self.routes, self.missed, self.own_notices = produck, produck.find(needs or NEEDS), {}, {}
 
     @property
     def can_post(self): return "github" not in self.produck.off and all(self.routes.get(n) and self.routes[n].ready for n in ("post", "update"))
 
-    def gap(self, text):
-        """Something the report has to admit."""
-        if text not in self.gaps: self.gaps.append(text)
+    def gap(self, text, about=None):
+        """Something the report has to admit. The same one about several programs becomes one sentence, with their names in place of {}."""
+        names = self.missed.setdefault(text, [])
+        if about and about not in names: names.append(about)
+
+    @property
+    def gaps(self): return [text.replace("{}", listed(names)) for text, names in self.missed.items()]
 
     def ask(self, need, calls, pick, job, writes=False):
         if need not in self.routes: raise Problem("Produck has no route for this right now.")
@@ -115,7 +124,7 @@ class Sources:
         return answer
 
     @staticmethod
-    def produck_name(need): return {"github": "GitHub", "osv": "OSV", "firecrawl": "Firecrawl"}[NEEDS[need].service]
+    def produck_name(need): return name_of(NEEDS[need].service)
 
     @staticmethod
     def first_that_works(what, *ways):
@@ -248,6 +257,12 @@ class Sources:
         try: return self.one("latest", {"path_params": {"owner": owner, "repo": repo}}, "b => b.tag_name", f"Find the latest release: {repo}").value
         except Problem: return None
 
+    # ------------------------------------------------------------ an AI with ideas
+
+    def ideas(self, model, script, stuck, before=()):
+        """Chats an AI suggests for the lines of a script that stayed quiet. Nothing it says is taken as a result."""
+        return chats_in(self.one("ideas", {"body": {"query": question(script, stuck, before)}}, "b => b.answer", f"Ask an AI for ideas: {model.split('/')[-1]}").value)
+
     # ------------------------------------------------------------ the issue
 
     def post_issue(self, name, title, body, number=None):
@@ -276,19 +291,19 @@ class Sources:
     # ------------------------------------------------------------ Hugging Face
 
     def original_script(self, maker):
-        """The maker's own chat template and the version it came from: read through Produck, and proved by its fingerprint."""
+        """The maker's own script and the version it came from: read through Produck, and proved by its fingerprint."""
         info = details(maker)
         prints = {f["rfilename"]: f.get("blobId") or "" for f in info["siblings"]}
         file = next((f for f in ("chat_template.jinja", "tokenizer_config.json") if f in prints), None)
-        if not file: raise CantTest(f"{maker} has no chat template to compare with.")
-        try: page, = self.pages([f"{HUGGING_FACE}/{maker}/raw/{info['sha']}/{file}"], f"Read the chat template: {maker.split('/')[1]}")
+        if not file: raise CantTest(f"{maker} has no script to compare with.")
+        try: page, = self.pages([f"{HUGGING_FACE}/{maker}/raw/{info['sha']}/{file}"], f"Read the original script: {maker.split('/')[1]}")
         except Problem: page = None
         if page and fingerprint(page.encode(), prints[file]) == prints[file]: script = page if file.endswith(".jinja") else json.loads(page).get("chat_template")
         else:                                              # Hugging Face's page about the model has a copy too
             config = info.get("config") or {}
             script = config.get("chat_template_jinja") or (config.get("tokenizer_config") or {}).get("chat_template")
         if isinstance(script, list): script = next((t.get("template") for t in script if t.get("name") == "default"), None)
-        if not isinstance(script, str): raise CantTest(f"{maker} has no single chat template to compare with.")
+        if not isinstance(script, str): raise CantTest(f"{maker} has no single script to compare with.")
         return script, info["sha"]
 
 

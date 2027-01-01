@@ -4,7 +4,8 @@
 
 1. Read the repo's setup files.
 2. Find the AI models and the AI software they name.
-3. Look inside the exact file of every model, and compare its chat template with the one its maker published.
+3. Look inside the exact file of every model, and compare the script in it with the one its maker published. When a line of
+   it stays quiet in every test, ask an AI for ideas.
 4. Look up every version in OSV's list and in the project's own security notices.
 5. Write one issue with the evidence. This is only a draft: posting it takes a yes.
 """
@@ -25,8 +26,9 @@ from packaging.specifiers import InvalidSpecifier, SpecifierSet
 from packaging.version import InvalidVersion, Version
 
 from . import store
+from .ideas import asks
 from .produck import Problem, Produck
-from .sources import Sources, find_model, look_inside
+from .sources import Sources, find_model, listed, look_inside
 from .verdict import FINDINGS, NEVER_TESTED, NOT_FULLY, NOTHING, decide
 
 HERE = Path(__file__).resolve().parent
@@ -34,6 +36,7 @@ MAX_MODELS = 6             # in one check
 MAX_SOFTWARE = 10
 MAX_CLIMB = 4              # updates to look up before recommending one
 PROBE_SECONDS = 60
+MAX_ASKED = 2              # times to ask an AI about one model
 
 NAME = r"(\w[\w.-]*/[\w.-]+?)"
 END = r"(?=[\"'\s,\]}]|$)"
@@ -206,7 +209,8 @@ def look_up(sources, name, version):
     if not to: return {"problems": problems, "read": read, "update": None}
     latest = sources.latest_release(SOFTWARE[name][0])
     waiting = number_of(latest) and is_build(latest) == is_build(to) and number_of(latest) < number_of(to)
-    return {"problems": problems, "read": read, "update": {"to": to, "left": len(after) if read_after else None, "latest": latest if waiting else None}}
+    return {"problems": problems, "read": read, "update": {"to": to, "left": len(after) if read_after else None, "latest": latest if waiting else None,
+                                                           "still": [p["id"] for p in after if p["id"] in {p["id"] for p in problems}]}}
 
 
 def is_build(version): return bool(re.match(r"b\d", version))                                    # b7000 and v1.3.0 count different things
@@ -237,7 +241,7 @@ def known_problems(sources, name, version, gaps=True):
         try: note(*sources.problems_in_osv(*osv, version))
         except Problem as e: sources.gap(str(e))
     try: note("the project", sources.notices(project))
-    except Problem as e: sources.gap(f"I couldn't read the security notices of {name} itself. {e}")
+    except Problem as e: sources.gap(f"I couldn't read the security notices that {{}} published. {e}", name)
     unclear = [names for names in unclear if not any(set(names) & set(f["names"]) for f in found)]          # another list was clearer
     if unclear and gaps: sources.gap(f"{many(len(unclear), 'notice')} about {name} don't say clearly which versions they mean, so I couldn't count them. One is {unclear[0][0]}."
                                      if len(unclear) > 1 else f"One notice about {name} doesn't say clearly which versions it means: {unclear[0][0]}.")
@@ -267,35 +271,64 @@ def tidy(p):
 
 def our_tests():
     """A fingerprint of the tests and the rules. When they change, old results no longer count."""
-    code = [HERE / f for f in ("model_file.py", "template_probe.py", "verdict.py")]
+    code = [HERE / f for f in ("ideas.py", "model_file.py", "template_probe.py", "verdict.py")]
     return hashlib.sha256(b"".join(f.read_bytes().replace(b"\r\n", b"\n") for f in code)).hexdigest()[:12]
 
 
-def probe(suspect, trusted):
-    """Try a chat template out in a process of its own, with a time limit and without our keys."""
+def probe(suspect, trusted, ideas=()):
+    """Try a script out in a process of its own, with a time limit and without our keys."""
     kept = {k: v for k, v in os.environ.items() if k.upper() in ("SYSTEMROOT", "PATH", "APPDATA", "HOME")}
     try:
-        done = subprocess.run([sys.executable, "-X", "utf8", str(HERE / "template_probe.py")], input=json.dumps({"suspect": suspect, "trusted": trusted}),
+        done = subprocess.run([sys.executable, "-X", "utf8", str(HERE / "template_probe.py")], input=json.dumps({"suspect": suspect, "trusted": trusted, "ideas": list(ideas)}),
                               capture_output=True, text=True, encoding="utf8", timeout=PROBE_SECONDS, env=kept)
         return json.loads(done.stdout)
     except subprocess.TimeoutExpired: why = f"it ran for more than {PROBE_SECONDS} seconds"
     except ValueError:
         why = "it broke the test"
-        print(f"A chat template could not be tested: {done.stderr.strip()[-300:]!r}", file=sys.stderr, flush=True)
+        print(f"A script could not be tested: {done.stderr.strip()[-300:]!r}", file=sys.stderr, flush=True)
     return {"readable": False, "error": why}
 
 
-def judge(seen, original):
-    """The verdict on one file: what `look_inside` saw, and how its chat templates compare with the original."""
-    probes = {name[:60]: probe(text, original) for name, text in list(seen.get("templates", {}).items())[:5]}
-    return {**decide({"file": seen, "probes": probes}), **details_of(next(iter(probes.values()), {}))}
+def judge(seen, original, helper=None):
+    """The verdict on one file: what `look_inside` saw, and how the scripts in it compare with the original."""
+    probes, help_ = {}, None
+    for name, text in list(seen.get("templates", {}).items())[:5]:
+        found = probe(text, original)
+        if helper and original is not None and found.get("not_tested"):
+            found, asked = with_ideas(text, original, found, helper)
+            help_ = help_ or asked
+        probes[name[:60]] = found
+    return {**decide({"file": seen, "probes": probes}), **details_of(next(iter(probes.values()), {})), "help": help_}
+
+
+def with_ideas(text, original, found, helper):
+    """Some lines stayed quiet, so ask an AI for chats that could wake them, and test again with those."""
+    quiet, chats = found["not_tested"], []
+    for _ in range(MAX_ASKED):
+        try: new = helper(text, found["not_tested"], chats)
+        except Problem as e: return found, {"quiet": quiet[0]["condition"], "left": len(found["not_tested"]), "ideas": [], "why": str(e)}
+        if not new: break
+        again = probe(text, original, chats + new)
+        if not again["readable"]: break
+        chats, found = chats + new, again
+        if not found["not_tested"]: break
+    return found, {"quiet": quiet[0]["condition"], "left": len(found["not_tested"]), "why": "" if chats else "It had no usable idea.",
+                   "ideas": [{"why": c["why"], "asks": asks(c)[:200], "worked": worked} for c, worked in zip(chats, found.get("ideas") or [])]}
 
 
 def details_of(p):
     different = p.get("differences") or []
     example = next((d for d in different if d.get("suspect_kind") == "text"), next(iter(different), None))
     return {"chats": p.get("probes"), "different": p.get("difference_count"), "added": (p.get("added_lines") or [])[:12],
+            "own": p.get("own"), "tried": [[str(text)[:120], *more] for text, *more in p.get("tried") or []],
             "example": example and {k: str(example.get(k) or "")[:1500] for k in ("trusted", "suspect", "trusted_kind", "suspect_kind", "note", "user_text")}}
+
+
+def test_and_tell(sources, link, heard):
+    """Test one model, and say how it came out as soon as that is known."""
+    result = test_model(sources, link, heard)
+    heard("end", **{k: result.get(k) for k in ("verdict", "chats", "different", "again", "why")})
+    return result
 
 
 def test_model(sources, link, heard):
@@ -314,8 +347,14 @@ def test_model(sources, link, heard):
         heard("look", size=model["size"])
         seen = look_inside(model)
         heard("compare", read=seen.get("read"))
-        result = {**judge(seen, original), "read": seen.get("read"), "original_commit": commit}
-        if model["sha256"] and seen["readable"]: store.remember_test(model["sha256"], commit, our_tests(), result)
+
+        def helper(text, stuck, before):
+            heard("ideas", quiet=stuck[0]["condition"])
+            return sources.ideas(link["repo"], text, stuck, before)
+
+        result = {**judge(seen, original, helper), "read": seen.get("read"), "original_commit": commit}
+        unheard = result["help"] and not result["help"]["ideas"]               # nobody had an idea, so next time is worth another try
+        if model["sha256"] and seen["readable"] and not unheard: store.remember_test(model["sha256"], commit, our_tests(), result)
         return {**link, **model, **result, "again": False}
     except Problem as e: return {**link, **model, "verdict": NOT_FULLY, "why": str(e), "reasons": [], "not_tested": [str(e)]}
 
@@ -327,6 +366,15 @@ def code(text, most=160):
     return "`" + (re.sub(r"\s+", " ", str(text)).replace("`", "'").strip()[:most] or " ") + "`"
 
 
+def said(text, most=400):
+    """One of our own sentences. What it quotes from a model or a repo stands in `...` and stays code. If anything else in it could
+    become a link, a mention or a heading, all of it is code."""
+    before, quote, rest = str(text).partition("`")
+    inside, end, after = rest.rpartition("`")
+    ours = all(re.fullmatch(r"(?:[^\W_]|[ ,.;:'()/-])*", part) and not re.search(r"://|www\.", part, re.I) for part in (before, after))
+    return before + code(inside, most) + after if ours and end else before if ours and not quote else code(text, most)
+
+
 def block(text, most=1200):
     return "\n".join(["~~~~~~text", str(text).replace("~~~", "- -")[:most].rstrip(), "~~~~~~"])
 
@@ -334,7 +382,7 @@ def block(text, most=1200):
 def reads(example, side):
     """What a model gets to read in one test chat, or why it gets nothing."""
     if example.get(f"{side}_kind", "text") == "text": return block(example[side])
-    return f"Nothing: in Python's Jinja, which I test with, the chat template stops with an error ({code(example[side], 60)})."
+    return f"Nothing: in Python's Jinja, which I test with, the script stops with an error ({code(example[side], 60)})."
 
 
 def places(at):
@@ -356,12 +404,13 @@ def write_issue(models, programs, gaps=()):
     told, old = [m for m in models if m["verdict"] != NOTHING], [s for s in programs if s["problems"]]
     if not told and not old: return None
     bad = [m for m in told if m["verdict"] in FINDINGS]
-    parts = [f"{len(bad)} {'model differs' if len(bad) == 1 else 'models differ'} from the original"] if bad else []
-    parts += [f"{s['name']} {s['version']} has {many(len(s['problems']), 'known security problem')}" for s in old[:3]]
-    if len(old) > 3: parts.append(f"{len(old) - 3} more to update")
-    title = "Preflight: " + (", ".join(parts) or "a model here could not be fully tested")
+    parts = [f"{len(bad)} AI {'model differs' if len(bad) == 1 else 'models differ'} from the original"] if bad else []
+    if old:
+        names = [f"{s['name']} {s['version']}" for s in old[:3]] + [f"{len(old) - 3} more"] * (len(old) > 3)
+        parts.append(f"{listed(names)} {'has' if len(old) == 1 else 'have'} {many(sum(len(s['problems']) for s in old), 'known security problem')}")
+    title = "Preflight: " + ("; ".join(parts) or "a model here could not be fully tested")
 
-    out = ["I read the setup files of this repo and checked the AI models and AI software they name.", "", "| What | Where | Result |", "|---|---|---|"]
+    out = ["I read the setup files of this repo, and checked the AI models and AI programs they bring in.", "", "| What | Where | Result |", "|---|---|---|"]
     for m in models:
         name = code(m["repo"]) + (f" {code(m['file'])} at commit {code(m['commit'][:10])}" if m.get("file") else "")
         out.append(f"| {name} | {places(m['at'])} | **{m['verdict']}** |")
@@ -371,15 +420,15 @@ def write_issue(models, programs, gaps=()):
 
     for m in told:
         out += ["", f"## {m['verdict']}: {code(m['repo'])}", ""]
-        out += [f"- {code(reason, 400)}" for reason in m["reasons"]] or [f"- {code(m.get('why') or 'One test could not be finished.', 400)}"]
+        out += [f"- {said(reason)}" for reason in m["reasons"]] or [f"- {said(m.get('why') or 'One test could not be finished.')}"]
         if m.get("different"): out.append(f"- {m['different']} of {m['chats']} test chats came out different from {code(m.get('original'))}.")
         if m.get("example"):
             note = m["example"].get("note")
             out += ["", f"One of those chats{f' ({code(note, 80)})' if note else ''}. With the original, the model reads:", "", reads(m["example"], "trusted"), "",
                     "With this copy, the model reads:", "", reads(m["example"], "suspect")]
-        if m["verdict"] in FINDINGS: out += ["", f"**What to do:** use the chat template of {code(m.get('original'))} instead, or another copy of the model."]
+        if m["verdict"] in FINDINGS: out += ["", f"**What to do:** use the script of {code(m.get('original'))} instead (in the model file it is called the chat template), or another copy of the model."]
         missed = [g for g in m["not_tested"] if g != m.get("why")]
-        if missed: out += ["", "Not tested:", *[f"- {code(g, 300)}" for g in missed[:8]], *[f"- and {len(missed) - 8} more"] * (len(missed) > 8)]
+        if missed: out += ["", "Not tested:", *[f"- {said(g, 300)}" for g in missed[:8]], *[f"- and {len(missed) - 8} more"] * (len(missed) > 8)]
 
     for s in old:
         lists = " and ".join({"OSV": "OSV", "GitHub": "GitHub's list", "the project": "the project's own notices"}[r] for r in s["read"])
@@ -389,7 +438,7 @@ def write_issue(models, programs, gaps=()):
             out.append(f"- **{p['severity']}** [{p['id']}]({p['url']}): {code(p['title'])}{fixed}")
         if len(s["problems"]) > 10: out.append(f"- and {len(s['problems']) - 10} more")
 
-    out += ["", "## What I couldn't check", "", f"- {NEVER_TESTED}", *[f"- {code(g, 400)}" for g in gaps], "",
+    out += ["", "## What I couldn't check", "", f"- {NEVER_TESTED}", *[f"- {said(g)}" for g in gaps], "",
             "Written by Preflight. The owner read this and said yes before it was posted."]
     return title, "\n".join(out)
 
@@ -418,12 +467,17 @@ def check_repo(repo, on_event=lambda event: None, off=(), public_only=False):
     models, programs = models[:MAX_MODELS], programs[:MAX_SOFTWARE]
     heard("read", "done", commit=found["commit"], files=list(found["files"]), models=models, software=programs, lines=quote_lines(found["files"], models + programs))
 
+    def look_up_and_tell(i, program):
+        result = look_up(sources, program["name"], program["version"])
+        heard("software", "note", program=i, problems=len(result["problems"]), update=result["update"] and result["update"]["to"], left=result["update"] and result["update"]["left"])
+        return result
+
     # The two halves don't need each other, so they run at the same time.
     with ThreadPoolExecutor(8) as pool:
         heard("models", "start")
         heard("software", "start")
-        testing = [pool.submit(test_model, sources, link, lambda at, i=i, **more: heard("models", "note", model=i, at=at, **more)) for i, link in enumerate(models)]
-        looking = [pool.submit(look_up, sources, s["name"], s["version"]) for s in programs]
+        testing = [pool.submit(test_and_tell, sources, link, lambda at, i=i, **more: heard("models", "note", model=i, at=at, **more)) for i, link in enumerate(models)]
+        looking = [pool.submit(look_up_and_tell, i, s) for i, s in enumerate(programs)]
         for s, job in zip(programs, looking): s.update(job.result())
         heard("software", "done", software=programs)
         tested = [job.result() for job in testing]
@@ -465,7 +519,7 @@ def answer(check_id, yes):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("repo")
-    ap.add_argument("--without", action="append", default=[], metavar="SERVICE", help="pretend github, osv or firecrawl is down")
+    ap.add_argument("--without", action="append", default=[], metavar="SERVICE", help="pretend github, osv, firecrawl or exa is down")
     a = ap.parse_args()
 
     def show(e):
