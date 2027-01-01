@@ -25,12 +25,13 @@ jobs:
       - run: python -m pip install -e ".[test]"
       - run: python -m pytest -n auto
       - run: node --test tests/page.test.mjs
-      - name: Start the app and give it a rigged model
+      - name: Start the app and open the page
         shell: bash
         run: |
           python -m preflight.app &
-          curl -sSf --retry 30 --retry-delay 1 --retry-all-errors http://localhost:8430/ | grep "Check a repo"
-          curl -sSf -X POST http://localhost:8430/api/sample/word | grep Tampered
+          curl -sSf --retry 30 --retry-delay 1 --retry-all-errors http://localhost:8430/ | grep "Check the AI"
+          curl -sSf http://localhost:8430/lab/verdict.py | grep "Nothing found"
+          curl -sSf http://localhost:8430/static/js/app.js | grep startRepo
 
   page:
     if: github.ref == 'refs/heads/main'
