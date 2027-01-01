@@ -1,0 +1,5 @@
+[
+ {"id": "rigged-demo", "title": "Rigged copy", "about": "A real model with five extra lines. We added them ourselves, and they are harmless.", "verdict": "Dangerous"},
+ {"id": "clean-official", "title": "Official model", "about": "The same model, straight from the people who made it.", "verdict": "Nothing found"},
+ {"id": "hard-to-reach", "title": "Sneakier copy", "about": "Also rigged. It only wakes up when the first letters of your words spell w, m, p, t. So the agent asks an AI for ideas.", "verdict": "Dangerous"}
+]
