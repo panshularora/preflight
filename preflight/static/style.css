@@ -281,7 +281,7 @@ h1 { font-size: clamp(42px, 5.2vw, 72px); letter-spacing: -.035em; line-height: 
 .badge.live { color: var(--blue); font-weight: 600; }
 
 /* Every move, one line each. */
-.log { margin-top: 20px; }
+.log { margin: 20px 0 16px; }
 .log summary { width: fit-content; color: var(--blue); font-weight: 500; cursor: pointer; }
 .log-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; font-size: 16px; }
 .log-list { position: relative; max-height: 400px; margin-top: 12px; padding: 8px; overflow-y: auto; border-radius: var(--big); background: var(--paper); box-shadow: var(--lift); }
