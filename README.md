@@ -1,23 +1,22 @@
 # Preflight
 
-**Check a repo before you run it.**
+**Check the AI before you run it.**
 
-One command from a stranger's README can download AI models and AI software you never looked at. Preflight reads a repo's setup files, finds what they would pull in, looks inside every model file, looks up known security problems, and writes one GitHub issue with the evidence. It posts nothing until you say yes.
+A project from the internet can bring in AI models and AI programs you never looked at. A model can be rigged to steal your keys. A program can have security holes that everybody knows about. Preflight is an agent that checks both and tells you in plain words what to fix. It can post that as one GitHub issue, but only after you say yes.
 
-![Each finding hangs on the line that caused it](docs/page.jpg)
+![The Preflight page](docs/page.jpg)
 
-**[Try it in your browser](https://panshularora.github.io/preflight/)** (a recorded check and four rigged models) or **[watch the demo](https://panshularora.github.io/preflight/demo.mp4)** (2 minutes).
+**[See it work in your browser](https://panshularora.github.io/preflight/)**, **[watch the video](https://panshularora.github.io/preflight/demo.mp4)** or **[set it up and connect GitHub](CONNECT.md)** (10 minutes, every command listed).
 
-Two things it found in its first real checks:
+## What it found
 
-- **Qwen's own GGUF file of Qwen2.5-3B** tells the model to write tool calls with doubled braces, `{{"name": ...}}`. The original says `{"name": ...}`.
-- **vLLM 0.5.0** has more than 60 known security problems. Preflight turns that list into one instruction: which version to update to. It looks that version up too, and climbs on if it has problems of its own.
+- **Qwen's own file of Qwen2.5-3B** tells the model to write tool calls with doubled braces, `{{"name": ...}}`. The original says `{"name": ...}`.
+- **vLLM 0.5.0** has more than 60 known security holes. Preflight turns that list into one instruction: which version to update to. It looks that version up too, before it recommends it.
+- **We built 124 tricks to fool it.** None got past it: 119 were caught, and it says itself that it couldn't fully test the other 5. On 31 real files it raised no false alarm.
 
-## Try it
+## Run it
 
-You need Python 3.12 or newer and a [Produck API key](https://agentic.tryproduck.com/dashboard/api-keys), saved as the environment variable `PRODUCK_API_KEY`.
-
-On Windows:
+You need Python 3.12 or newer and a [Produck key](https://agentic.tryproduck.com/dashboard/api-keys), saved as `PRODUCK_API_KEY`. [CONNECT.md](CONNECT.md) has every step for Windows, Mac and Linux. The short version:
 
 ```
 git clone https://github.com/panshularora/preflight
@@ -27,23 +26,18 @@ python -m venv .venv
 .venv\Scripts\python -m preflight.app
 ```
 
-On a Mac or Linux:
+On a Mac or Linux it is `python3` in the third line and `.venv/bin/python` in the last two. Then open http://localhost:8430 and type a project, for example `panshularora/preflight`: its `demo` folder names old versions on purpose. Without a key, the page plays back recorded checks.
 
-```
-git clone https://github.com/panshularora/preflight
-cd preflight
-python3 -m venv .venv
-.venv/bin/python -m pip install -e .
-.venv/bin/python -m preflight.app
-```
-
-Then open http://localhost:8430 and type a repo, for example this one: its `demo` folder names old versions on purpose. Without a key, the recorded check and the four rigged model files still work.
-
-To let it read faster and post issues, connect GitHub on Produck's Connections page. Preflight never sees that login. Before you agree, read what GitHub says it may do: a login like this can cover every repo you have, private ones included. A second account with nothing private in it is enough, because anyone can open an issue on a public repo.
+| To do this | Run this |
+|---|---|
+| Open the page | `python -m preflight.app` |
+| Check a project in the terminal | `python -m preflight.check owner/repo` |
+| See what happens when a service is down | `python -m preflight.check owner/repo --without osv` |
+| Ask whether everything is connected | `python -m preflight.connect` |
 
 ### Inside Claude Code or Codex
 
-Your coding agent can check a repo before it runs anything from it. For Claude Code, give the full path of the Python you installed Preflight with (on a Mac or Linux it ends in `.venv/bin/python`, here and below):
+Your coding agent can check a project before it runs anything from it. For Claude Code, give the full path of the Python you installed Preflight with:
 
 ```
 claude mcp add preflight -- C:\path\to\preflight\.venv\Scripts\python -m preflight.mcp
@@ -61,60 +55,63 @@ tool_timeout_sec = 90
 
 It takes `owner/repo`, or a folder that was cloned but not run yet. This tool only reads and reports. It can't post.
 
-### In a terminal
-
-```
-.venv\Scripts\python -m preflight.check owner/repo
-```
-
 ## How it uses Produck
 
-There is no GitHub, OSV or Firecrawl client in this project, and no login for any of them. The agent describes 13 jobs in plain words, `search` finds a route for each, and `execute` runs them. It only accepts a route whose method and path are exactly right, because a search for "create an issue" also returns "create a milestone".
+Preflight holds no login for any service, and there is no client for GitHub, OSV, Firecrawl or Exa in this code. The agent describes 14 jobs in plain words. Produck's `search` finds who can do each one, and `execute` does it. One answer decides what it asks next: the files name the models and programs, those name the lists to read, and those name the update to look up.
 
-| Job | First choice | When that fails |
+It only accepts a route whose method and path are exactly right, because a search for "create an issue" also returns "create a milestone".
+
+| Job | It asks | If that fails |
 |---|---|---|
-| Look up the repo, list and read its files | GitHub | Firecrawl |
-| Known problems of one version | OSV | GitHub's own list |
-| A project's own security notices | GitHub | The report says it couldn't read them |
-| The chat template a model's maker published | Firecrawl | The copy on the model's page |
+| Look up the project, list and read its files | GitHub | Firecrawl |
+| The known security holes of one version | OSV | GitHub's own list |
+| The security notices a project publishes itself | GitHub | The report says it couldn't read them |
+| The original script of a model | Firecrawl | The copy on the model's page |
+| Ideas for a test chat, when a line stays quiet | Exa | The report says that line wasn't tested |
 | Post the issue, or update the last one | GitHub | It looks whether it was posted after all, then tells you |
 
 Two things come straight from Hugging Face: a model's details, because Produck has no route for them, and the first few megabytes of the model file, because Produck passes on text and that part isn't text.
 
 ## When something breaks
 
-You can try this yourself: the page has a switch for every service, and they work in the middle of a check.
+Try it yourself: the page has a switch for every service, and they work in the middle of a check.
 
-- **Produck or a service stumbles:** it tries again after 1, 3 and 8 seconds, and only repeats the calls that failed. This happened for real in one of our tests: Produck returned errors, the fourth try got through, and the report was complete.
+- **Produck or a service stumbles:** it tries again after 1, 3 and 8 seconds, and only repeats the calls that failed. This happened for real in one of our tests. The fourth try got through, and the report was complete.
 - **A service isn't connected:** it is never called, because one missing login makes Produck refuse a whole script.
-- **A file arrives changed:** GitHub and Hugging Face publish a fingerprint of every text file. A copy that doesn't match is thrown away and the next service is asked. In our tests, some web readers dropped pieces such as `<tool_call>`, which would have made an honest model look rigged.
+- **A file arrives changed:** GitHub and Hugging Face publish a fingerprint of every text file. A copy that doesn't match is thrown away, and the next service is asked. In our tests, some web readers dropped pieces such as `<tool_call>`, which would have made an honest model look rigged.
 - **An answer is cut short:** it counts as unread, not as complete.
-- **An answer to a post gets lost:** the issue is not sent again. It looks at the latest issues first.
-- **Nobody answers:** the report says "Couldn't check". It never turns silence into "no known problem".
+- **The answer to a post gets lost:** the issue isn't sent again. It looks at the latest issues first.
+- **Nobody answers:** the report says "Couldn't check". It never turns silence into "nothing found".
 
 ## How it tests a model
 
-Every GGUF model file carries a chat template, a small program that writes what the model really reads. If somebody changes it, the model gets orders that nobody sees.
+Every GGUF model file has a small script inside, called the chat template. It turns your message into the text the model really reads. If somebody changes it, the model gets orders that nobody sees.
 
-Preflight takes the template from the exact file the repo would download and compares it with the one the model's maker published. It runs both on the same test chats (58 for the Qwen file above), chosen from the words, dates and lengths the template itself seems to wait for. It also checks whether bytes are hidden between or behind the parts of the file. For this it reads 2 to 13 MB, even when the model has 50 GB.
+1. It finds the exact file the project would download, and the original script from the people who made the model.
+2. It reads that script for clues, such as words, dates and lengths it seems to wait for, and writes test chats to set them off.
+3. It sends every chat through both scripts and compares what the model would read.
+4. If a line stays quiet in all of them, it asks an AI for ideas and tries those as well. To watch that happen live, press **Make it hard** under "Try it" on the page.
+5. It checks whether bytes are hidden between or behind the parts of the file.
 
-The template is a stranger's code, so it runs in Jinja's sandbox, in its own process, with a time limit and without any key.
+For this it reads 2 to 13 MB, even when the model has 50 GB. The script is a stranger's code, so it runs locked down: in Jinja's sandbox, in its own process, with a time limit and without any key.
 
-No AI model decides anything. Every verdict comes from the rules in [verdict.py](preflight/verdict.py).
+No AI decides anything. The AI only suggests chats, and every result comes from the fixed rules in [verdict.py](preflight/verdict.py).
+
+**The fake key test** on the page goes one step further. There, a real model is started and a fake key is left out to see who takes it. Those three runs are recordings made on throwaway computers without internet. Preflight itself doesn't start a model on your computer.
 
 ## What it can't do
 
-- **It can't see what a model learned.** A model can be trained to misbehave, and no test here would show it. That's why the best verdict is "Nothing found", never "safe".
-- It only opens GGUF models, and it only knows the AI software listed in [check.py](preflight/check.py), when the version is written out.
-- A trigger that no clue in the template gives away can't be set off. Preflight lists it as not tested.
+- **It can't see what a model learned.** A model can be trained to misbehave, and no test here would show it. That's why the best result is "Nothing found", never "safe".
+- It only opens GGUF models, and it only knows the AI programs listed in [check.py](preflight/check.py), when the version is written out.
 - It tests with Python's Jinja. llama.cpp uses its own version, which may differ in small ways.
 
 ## Tests
 
 ```
-.venv\Scripts\python -m pip install -e .[test]
-.venv\Scripts\python -m pytest -n 8
+python -m pip install -e .[test]
+python -m pytest -n 4
 node --test tests/page.test.mjs
+python tools/make_score.py
 ```
 
-They include 24 model files made for the tests, most of them rigged, and 31 real chat templates that must not raise a false alarm. Those templates belong to the model makers named in each `sources.json`, under the licences listed there. No test uses the network or a credit.
+The last one runs all 124 tricks and 31 real scripts again and writes the numbers that the page shows. The rigged files are harmless: they write a marker file, say a test word or name an address that can't exist. The real scripts belong to the model makers named in each `sources.json`, under the licences listed there. No test uses the network or a credit.
