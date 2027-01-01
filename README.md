@@ -39,7 +39,7 @@ python3 -m venv .venv
 
 Then open http://localhost:8430 and type a repo, for example this one: its `demo` folder names old versions on purpose. Without a key, the recorded check and the four rigged model files still work.
 
-To let it read faster and post issues, connect GitHub on Produck's Connections page. Preflight never sees that token.
+To let it read faster and post issues, connect GitHub on Produck's Connections page. Preflight never sees that login. Before you agree, read what GitHub says it may do: a login like this can cover every repo you have, private ones included. A second account with nothing private in it is enough, because anyone can open an issue on a public repo.
 
 ### Inside Claude Code or Codex
 

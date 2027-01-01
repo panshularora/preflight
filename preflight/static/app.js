@@ -138,7 +138,7 @@ class Check {
     if (this.recorded) say('This is a recording, so there is nothing to post.');
     else if (state === 'same') say('You already answered these same findings. ', url ? link(url, 'Open the issue on GitHub') : 'You said no.');
     else if (this.public) say('This public copy never posts. Run Preflight on your own computer for that.');
-    else if (!this.can_post) say('To post from here, connect GitHub in Produck with a token that may write issues in this repo. You can also copy the text.');
+    else if (!this.can_post) say('To post from here, connect GitHub in Produck first. You can also copy the text.');
     else ready();
     box.replaceChildren(el('h2', {}, 'The issue it wrote'), !this.recorded && el('p', { class: 'hint' }, `Nothing is posted to ${this.repo} unless you say so.`) || '',
       el('article', { class: 'sheet letter' }, el('h3', {}, this.issue.title), draw(this.issue.body)), answer);

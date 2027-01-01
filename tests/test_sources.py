@@ -137,7 +137,7 @@ def test_after_a_lost_answer_it_looks_before_it_posts_again():
     world = World(post=NoAnswer("Produck isn't answering right now."), issues=Answer(200, [issue(3, title="other").value, issue(9).value]))
     assert Sources(world).post_issue("me/app", "t", "b")[0] == 9 and asked(world) == ["post", "issues"]
     world = World(post=NoAnswer("Produck isn't answering right now."), issues=Answer(200, []))
-    with pytest.raises(Problem, match="wasn't posted.*needs permission"): Sources(world).post_issue("me/app", "t", "b")
+    with pytest.raises(Problem, match="wasn't posted.*must be allowed to open issues in me/app"): Sources(world).post_issue("me/app", "t", "b")
 
 
 def test_everything_that_writes_says_so():

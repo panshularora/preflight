@@ -264,7 +264,7 @@ class Sources:
         try: done = self.one("post", {"path_params": here, "body": text}, PICK_ISSUE, "Open the issue", writes=True).value
         except (NoAnswer, Problem) as e:
             done = self._posted_after_all(here, title)
-            if not done: raise Problem(f"The issue wasn't posted. {e} The GitHub token in Produck needs permission to write issues in {name}.") from None
+            if not done: raise Problem(f"The issue wasn't posted. {e} The GitHub account connected in Produck must be allowed to open issues in {name}.") from None
         return done["number"], done["url"]
 
     def _posted_after_all(self, here, title):
