@@ -59,7 +59,7 @@ def test_a_service_can_be_switched_off_while_a_check_runs(web, monkeypatch):
 
 
 def test_another_site_cannot_press_the_buttons(web):
-    for path in ("/api/check", "/api/answer/x/yes", "/api/sample/word", "/api/check/x/osv/off"):
+    for path in ("/api/check", "/api/answer/x/yes", "/api/ideas", "/api/check/x/osv/off"):
         assert web.post(path, json={"repo": "me/app"}, headers={"sec-fetch-site": "cross-site"}).status_code == 403
     assert TestClient(page.app, base_url="http://evil.example").get("/api/about").status_code == 400
 
@@ -90,15 +90,41 @@ def test_an_answer_goes_to_the_check(web, monkeypatch):
     assert web.post("/api/answer/old/yes").json()["detail"] == "There is no draft like that waiting." and web.post("/api/answer/a/maybe").status_code == 404
 
 
-@pytest.mark.parametrize("name, verdict", [("word", "Tampered"), ("date", "Tampered"), ("code", "Dangerous"), ("bytes", "Tampered")])
-def test_the_samples_are_caught(web, name, verdict):
-    got = web.post(f"/api/sample/{name}").json()
-    assert got["verdict"] == verdict and got["reasons"] and got["file"].startswith("RIGGED-demo-")
+QUIET = {"script": "{% if x %}", "stuck": [{"line": 1, "condition": "x", "missing": "never true"}], "before": []}
+
+
+def test_a_stuck_agent_on_the_page_gets_ideas_and_nothing_else(web, monkeypatch):
+    chat, asked = {"why": "w", "messages": [{"role": "user", "content": "Quiet users always choose knowledge"}], "tools": False, "length": None, "date": None}, []
+
+    class Helper:
+        def __init__(self, line, needs): assert list(needs) == ["ideas"], "it may look for an AI, and for nobody else"
+        def ideas(self, *told): asked.append(told); return [chat]
+
+    monkeypatch.setattr(page, "Sources", Helper)
+    assert web.post("/api/ideas", json=QUIET).json() == {"chats": [chat], "calls": []} and asked == [("your script", QUIET["script"], QUIET["stuck"], [])]
+    web.post("/api/ideas", json={**QUIET, "before": [chat, "no chat", {"messages": 5}]})
+    assert asked[1][3] == [chat]
+    for wrong in ({}, {**QUIET, "stuck": []}, {**QUIET, "stuck": ["x"]}, {**QUIET, "script": 5}, {**QUIET, "script": "x" * 60_001}, {**QUIET, "before": None}):
+        assert web.post("/api/ideas", json=wrong).status_code == 400, str(wrong)[:80]
+    assert len(asked) == 2
+
+    def gone(self, *_): raise Problem("Produck isn't answering right now (504).")
+    monkeypatch.setattr(Helper, "ideas", gone)
+    refused = web.post("/api/ideas", json=QUIET)
+    assert refused.status_code == 409 and "504" in refused.json()["detail"]
+    monkeypatch.setattr(page, "PUBLIC", True)
+    assert web.post("/api/ideas", json=QUIET).status_code == 403
+
+
+def test_the_page_can_run_our_own_tests_and_gets_no_other_file(web):
+    """"Try to beat it" runs the same two files in the browser as a check runs here."""
+    for name in page.IN_THE_BROWSER: assert web.get(f"/lab/{name}").content == (page.HERE / name).read_bytes()
+    for name in ("produck.py", "app.py", "..%2Fpyproject.toml", "nope"): assert web.get(f"/lab/{name}").status_code == 404
 
 
 def test_the_page_allows_nothing_from_elsewhere(web):
     policy = web.get("/api/about").headers["content-security-policy"]
-    assert "default-src 'none'" in policy and "unsafe" not in policy and "key" in web.get("/api/about").json()
+    assert "default-src 'none'" in policy and "'unsafe-" not in policy and "http" not in policy and "key" in web.get("/api/about").json()
     assert "a-key-for-tests" not in web.get("/api/about").text
 
 

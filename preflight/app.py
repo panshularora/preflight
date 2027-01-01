@@ -22,18 +22,19 @@ from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
 from . import store
-from .check import answer, check_and_remember, judge
-from .model_file import look
-from .produck import NAMES, Problem
-from .sources import REPO
+from .check import answer, check_and_remember
+from .ideas import one_chat
+from .produck import NAMES, Problem, Produck
+from .sources import NEEDS, REPO, Sources
 
 HERE = Path(__file__).resolve().parent
 PUBLIC = os.environ.get("PREFLIGHT_PUBLIC") == "1"
 AT_ONCE, KEPT = 2, 20                                      # checks running, and checks you can still look at
-SAMPLES = ("word", "date", "code", "bytes")                # model files we rigged ourselves, see tests/make_rigged.py
+LONGEST_SCRIPT = 60_000                                    # characters, in "Try to beat it"
+IN_THE_BROWSER = ("template_probe.py", "verdict.py")       # "Try to beat it" runs these two on the page, unchanged
 HEADERS = {
-    "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; "
-                               "base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+    "Content-Security-Policy": "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; font-src 'self'; "
+                               "connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
     "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "Cache-Control": "no-cache"}
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
@@ -135,18 +136,26 @@ def say(check_id: str, word: str, request: Request):
     except Problem as e: raise HTTPException(409, str(e)) from None
 
 
-def try_sample(name):
-    """Put one of our own rigged files through the same tests as any other model."""
-    file = HERE / "samples" / f"RIGGED-demo-{name}.gguf"
-    with open(file, "rb") as f: seen = {"readable": True, **look(f.read, file.stat().st_size)}
-    return {"file": file.name, "original": "Qwen/Qwen3-0.6B", **judge(seen, (HERE / "samples" / "original.jinja").read_text(encoding="utf8"))}
+@app.get("/lab/{name}")
+def lab(name: str):
+    """The agent's own code for "Try to beat it", which runs in the visitor's browser."""
+    if name not in IN_THE_BROWSER: raise HTTPException(404, "No such file.")
+    return FileResponse(HERE / name, media_type="text/plain")
 
 
-@app.post("/api/sample/{name}")
-def sample(name: str, request: Request):
+@app.post("/api/ideas")
+def ideas(asked: dict, request: Request):
+    """"Try to beat it" is stuck on a line. It asks an AI for ideas through Produck, the way a check does."""
     only_from_this_page(request)
-    if name not in SAMPLES: raise HTTPException(404, "No such sample.")
-    return try_sample(name)
+    if PUBLIC: raise HTTPException(403, "This public copy asks nobody. Run Preflight on your own computer for that.")
+    try:
+        script, before = asked["script"], [chat for chat in map(one_chat, asked["before"][:12]) if chat]
+        stuck = [{"line": int(gap["line"]), "condition": str(gap["condition"])[:300], "missing": str(gap["missing"])[:60]} for gap in asked["stuck"][:12]]
+        if not isinstance(script, str) or len(script) > LONGEST_SCRIPT or not stuck: raise ValueError
+    except (KeyError, TypeError, ValueError): raise HTTPException(400, "That isn't a script the agent is stuck on.") from None
+    line = Produck()
+    try: return {"chats": Sources(line, {"ideas": NEEDS["ideas"]}).ideas("your script", script, stuck, before), "calls": line.log}
+    except Problem as e: raise HTTPException(409, str(e)) from None
 
 
 @app.get("/api/example")

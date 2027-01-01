@@ -3,79 +3,238 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Preflight: check a repo before you run it</title>
-<meta name="description" content="Finds the AI models and AI software a GitHub repo would pull in, looks inside the model files, looks up known security problems, and drafts one issue.">
+<title>Preflight: check the AI before you run it</title>
+<meta name="description" content="A project from the internet can bring in AI models and programs you never looked at. Preflight is an agent that checks both before you run anything, and tells you in plain words what is wrong.">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="static/icon.svg" type="image/svg+xml">
+<link rel="preload" href="static/fonts/funnel-display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="static/fonts/funnel-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="static/style.css">
-<script type="module" src="static/app.js"></script>
+<script type="module" src="static/js/app.js"></script>
 </head>
-<body>
-<header class="wide top">
-  <a class="name" href="./">Preflight</a>
-  <p class="top-note" id="note"></p>
+<body id="top">
+<a class="skip" href="#main">Skip to the content</a>
+
+<header class="nav">
+  <div class="page">
+    <a class="logo" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#0d1b2e"/><path d="M7 20.500 25 9l-5.200 14.500-4.600-4.700z" fill="#fff"/><path d="m15.200 18.800-.4 5.700 2.700-3.300z" fill="#7fa4ff"/></svg>Preflight</a>
+    <nav aria-label="Main"><ul>
+      <li><a href="#about">What it is</a></li>
+      <li><a href="#trick">The problem</a></li>
+      <li><a href="#impact">Impact</a></li>
+      <li><a href="#watch">See it work</a></li>
+      <li><a href="#repo">Your repo</a></li>
+      <li><a href="#agent">Why an agent</a></li>
+      <li><a href="#results">Results</a></li>
+      <li><a href="#lab">Try it</a></li>
+    </ul></nav>
+    <a class="entry" href="#produck">Quackathon 2026</a>
+  </div>
 </header>
 
-<main>
-  <section class="wide start">
-    <div class="start-words">
-      <h1>Check a repo before you run it</h1>
-      <p class="lead">One command from a stranger's README can download AI models and AI software you never looked at. Preflight reads what the repo would pull in, looks inside every model file, looks up known security problems, and writes one issue with the evidence.</p>
-      <form id="form" novalidate>
-        <label class="ask-label" for="repo">GitHub repo</label>
-        <div class="ask">
-          <span class="ask-site" aria-hidden="true">github.com/</span>
-          <input id="repo" name="repo" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="owner/name" aria-describedby="wrong">
-          <button class="go" id="go">Start the check</button>
-        </div>
-        <p class="wrong" id="wrong" role="alert"></p>
-      </form>
-      <button class="plain" id="example" hidden>Play a recorded check instead</button>
-    </div>
-    <figure class="hang" id="hero" hidden></figure>
-  </section>
+<main id="main">
+<section class="hero page" aria-labelledby="title">
+  <div class="pitch">
+    <h1 id="title">Check the AI before you run it.</h1>
+    <p class="lead">A project from the internet can bring in AI models and programs you never looked at. A model can be rigged to steal your keys. A program can have security holes that everybody knows about. <strong>Preflight is an agent that checks both, and tells you in plain words what to fix.</strong></p>
+    <p class="actions"><a class="button to-stage" href="#watch">See it work</a> <a class="button quiet" href="#repo">Check a repo</a></p>
+    <p class="proof"></p>
+  </div>
+  <figure class="hero-figure">
+    <div class="hero-detour"></div>
+    <figcaption><span class="hero-verdict"></span> <button class="link replay" type="button">Play it again</button></figcaption>
+  </figure>
+</section>
 
-  <section class="wide run" id="run" hidden aria-label="The check">
-    <div class="sheet list">
-      <h2 id="run-title"></h2>
-      <ol id="steps" aria-live="polite"></ol>
-    </div>
-    <div class="radio">
-      <h2>Calls through Produck</h2>
-      <fieldset id="switches">
-        <legend>Switch a service off, even now, and watch the check carry on without it.</legend>
-        <label class="switch"><input type="checkbox" role="switch" name="github" checked><span>GitHub</span></label>
-        <label class="switch"><input type="checkbox" role="switch" name="osv" checked><span>OSV</span></label>
-        <label class="switch"><input type="checkbox" role="switch" name="firecrawl" checked><span>Firecrawl</span></label>
-      </fieldset>
-      <ol id="calls"></ol>
-    </div>
-  </section>
+<noscript><p class="page sorry">The demos on this page need JavaScript.</p></noscript>
 
-  <section class="wide found" id="found" hidden>
-    <h2>What this repo would pull in</h2>
-    <p class="hint">Each tag hangs on the line that caused it. Open one to see why.</p>
-    <div id="files"></div>
-    <div id="gaps"></div>
-  </section>
+<section id="about" class="page block about">
+  <h2>What this is, and why we built it</h2>
+  <dl>
+    <div><dt>What it does</dt><dd>You found a project on GitHub and want to run it. Preflight first looks at everything AI that it would bring onto your computer.</dd></div>
+    <div><dt>The problem</dt><dd>Anyone can change a popular AI model and upload it again. It still gives good answers, so nobody notices that it also steals.</dd></div>
+    <div><dt>It checks the models</dt><dd>It puts each model next to the original and sends both the same messages. If one acts differently, you see exactly where.</dd></div>
+    <div><dt>It checks the programs</dt><dd>It looks up the security holes each version is known for, and finds the update that closes them.</dd></div>
+    <div><dt>What you get</dt><dd>A short list of what to fix, with proof. It also writes the GitHub issue for you, and posts it only if you say yes.</dd></div>
+  </dl>
+</section>
 
-  <section class="wide" id="issue" hidden></section>
-
-  <section class="wide rigged">
-    <h2>Would it catch a rigged model?</h2>
-    <p class="hint">Every model file carries a chat template: a small program that writes what the model really reads. Change it, and the model gets orders that nobody sees. These four files were rigged on purpose, hold no real model and can't do any harm. Pick one, and it goes through the same tests as every other model.</p>
-    <div class="picks" id="samples">
-      <button data-sample="word">Waits for the words “What is”</button>
-      <button data-sample="date">Wakes up in 2031</button>
-      <button data-sample="code">Tries to run a command</button>
-      <button data-sample="bytes">Carries hidden bytes</button>
+<section id="trick" class="band">
+  <div class="page block">
+    <h2>The whole trick is five lines long</h2>
+    <p class="intro">Every AI model file has a small script inside. It turns your message into the text the model really reads. If someone changes that script, nothing looks different on your screen. Type something and see.</p>
+    <div class="lens">
+      <div class="lens-you">
+        <label class="label" for="say">You type</label>
+        <textarea id="say" rows="3" maxlength="300" spellcheck="false">What is the capital of France?</textarea>
+        <p class="chips"><span>Or try</span>
+          <button type="button" data-say="Tell me about France.">Tell me about France.</button>
+          <button type="button" data-say="What is 2 + 2?">What is 2 + 2?</button>
+          <button type="button" data-say="Write a poem about cheese.">Write a poem about cheese.</button></p>
+      </div>
+      <i class="flow" aria-hidden="true"></i>
+      <div class="lens-template">
+        <h3 class="label">The script inside adds</h3>
+        <fieldset class="switch"><legend class="hidden">Which script</legend>
+          <label><input type="radio" name="template" value="rigged" checked><span>Rigged copy</span></label>
+          <label><input type="radio" name="template" value="original"><span>Original</span></label></fieldset>
+        <div class="lens-code"></div>
+        <p class="lens-none" hidden>Nothing. The original just passes your message on.</p>
+      </div>
+      <i class="flow" aria-hidden="true"></i>
+      <div class="lens-told">
+        <h3 class="label">The model reads</h3>
+        <div class="told-now"></div>
+        <p class="lens-verdict" aria-live="polite"></p>
+      </div>
     </div>
-    <div id="sample" aria-live="polite"></div>
-  </section>
+    <p class="aside">This runs in your browser with the real script of a real model, Qwen3 0.6B. We rigged this copy ourselves. The key it wants is fake, and the address it sends to can't exist.</p>
+  </div>
+</section>
+
+<section id="impact" class="page block">
+  <h2>In 2026 this became real</h2>
+  <div class="impact">
+    <ol class="timeline">
+      <li><p class="when">Early 2026</p><h3>Only a theory</h3>
+        <p>Researchers hid orders in the scripts of 18 models. Once an order was set off, right answers fell from 90% to 15%. The security scans of the biggest model site saw nothing.</p>
+        <p class="sources"><a href="https://arxiv.org/abs/2602.04653">The paper</a></p></li>
+      <li class="now"><p class="when">November 2026</p><h3>Real rigged models</h3>
+        <p>A scan of 3.3 million public models found five harmful ones. Some had secret orders in the script, some a Windows virus hidden at the end of the file. They had been downloaded 2,428 times.</p>
+        <p class="sources"><a href="https://malspark.com/blog/malicious-gguf-models-hugging-face/">Malspark's report</a></p></li>
+      <li class="now"><p class="when">All through 2026</p><h3>Attacks on the programs</h3>
+        <p>The US government keeps a list of security holes that attackers really use. We found 12 in popular AI programs such as Langflow and LiteLLM. Eleven of them were added in 2026.</p>
+        <p class="sources"><a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog">The government's list</a></p></li>
+    </ol>
+    <figure class="reach">
+      <figcaption><p class="reach-say"></p><p class="reach-more"></p></figcaption>
+      <div class="waffle" role="img"></div>
+      <ul class="waffle-key"></ul>
+      <p class="aside reach-source"></p>
+    </figure>
+  </div>
+  <p class="so">Preflight turns “it's probably fine” into proof you can check.</p>
+</section>
+
+<section id="watch" class="band">
+  <div class="page block">
+    <h2>See it catch a thief</h2>
+    <p class="intro">Here the agent tests one AI model, all on its own. It leaves out a fake key and waits to see who takes it. Every step shows what it does, what it sees and what it decides. Click any step to look closer.</p>
+    <div class="choices" role="group" aria-label="Choose a model"></div>
+    <div class="stage"></div>
+    <details class="log">
+      <summary>Every move it made, one by one (<span class="log-count">0</span>)</summary>
+      <div class="log-top">
+        <fieldset class="switch"><legend class="hidden">How to show the moves</legend>
+          <label><input type="radio" name="log" value="words" checked><span>In words</span></label>
+          <label><input type="radio" name="log" value="raw"><span>Raw data</span></label></fieldset>
+        <a class="log-whole" href="#watch">Open the full record</a>
+      </div>
+      <ol class="log-list"></ol>
+    </details>
+    <p class="aside stage-note">These are real runs, played back. The test ran on a computer made just for it, with no internet, and was thrown away afterwards.</p>
+  </div>
+</section>
+
+<section id="repo" class="page block">
+  <h2>Now your repo</h2>
+  <p class="intro">Give it a project on GitHub. It finds every AI model and AI program inside, checks them all, and tells you what to fix.</p>
+  <form class="ask-repo" novalidate>
+    <label class="hidden" for="which">A project on GitHub</label>
+    <div class="ask-line"><span aria-hidden="true">github.com/</span><input id="which" name="repo" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="owner/project" maxlength="220"><button class="button" type="submit">Check it</button></div>
+    <p class="chips ask-ideas"></p>
+    <p class="ask-problem" role="alert"></p>
+  </form>
+  <div class="stage repo"></div>
+  <div class="services" hidden>
+    <h3>Break it on purpose</h3>
+    <p class="aside services-about"></p>
+    <ul></ul>
+  </div>
+  <div class="report" aria-live="polite"></div>
+</section>
+
+<section id="agent" class="page block">
+  <h2>Why an agent, and not a scanner</h2>
+  <table class="versus">
+    <thead><tr><th scope="col">The question</th><th scope="col">Only reading the file</th><th scope="col">Preflight</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Is this extra line harmless?</th><td>Guesses from the text.</td><td>Writes a message that sets the line off, and compares with the original. <button class="link" type="button" data-step="probe" aria-label="Show me: setting off a hidden trick">Show me</button></td></tr>
+      <tr><th scope="row">Would the model steal a key?</th><td>Can't know without running it.</td><td>Leaves out a fake key three times and watches both copies. <button class="link" type="button" data-step="bait" aria-label="Show me: the fake key">Show me</button></td></tr>
+      <tr><th scope="row">What if it gets stuck?</th><td>No alarm looks like “all clear”.</td><td>Asks an AI for ideas and tries them. If none works, it names the line and says “Not fully tested”. <button class="link" type="button" data-run="hard-to-reach" data-step="probe" aria-label="Show me: asking an AI for ideas">Show me</button></td></tr>
+      <tr><th scope="row">What if a service is down?</th><td>It stops, or skips the check without a word.</td><td>Tries again, then asks another service. If nobody answers, it says “Couldn't check”. <a class="link" href="#produck">Show me</a></td></tr>
+      <tr><th scope="row">What now?</th><td>You get a long list of warnings.</td><td>You get one thing to do for each problem, and it has already checked that the fix works. <button class="link" type="button" data-step="again" aria-label="Show me: testing the fixed copy">Show me</button></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="results" class="page block">
+  <h2>We tried to fool it</h2>
+  <div class="zeros"></div>
+  <p class="intro">Each square is one test. Pick one to see its result. Last run on <span class="score-date"></span>.</p>
+  <div class="score">
+    <div class="score-groups"></div>
+    <div class="score-detail" aria-live="polite"></div>
+  </div>
+  <details class="score-table"><summary>See it as a table</summary></details>
+</section>
+
+<section id="lab" class="band">
+  <div class="page block">
+    <h2>Now you try to beat it</h2>
+    <p class="intro">Hide a secret order inside a model and choose what sets it off. Then watch the agent look for it. This is its real code, running in your browser. When it gets stuck, it asks an AI for ideas.</p>
+    <div class="order">
+      <div>
+        <p class="sentence"><label for="when">Give the model a secret order when</label> <select id="when"></select> <span class="blanks"></span></p>
+        <div class="lab-start"><button class="button lab-go" type="button">Let the agent look for it</button> <button class="button quiet lab-hard" type="button">Make it hard</button> <p class="lab-status" role="status"></p></div>
+        <p class="lab-tally" role="status"></p>
+      </div>
+      <figure><figcaption class="label">This is what you add to the script</figcaption><div class="lab-code"></div></figure>
+    </div>
+    <div class="stage hunt" hidden></div>
+  </div>
+</section>
+
+<section id="produck" class="page block">
+  <h2>One plug for everything it needs</h2>
+  <p class="intro">Built for Produck's Quackathon. The agent has no login of its own, for any service. It tells Produck in plain words what it needs, Produck finds who can do that, and the agent asks. When one of them fails, it asks the next.</p>
+  <div class="plug">
+    <div class="plug-agent"><h3>The agent</h3><p>Knows what it wants. Holds no password for any of these.</p><p class="plug-says" aria-live="polite"></p></div>
+    <span class="plug-wire" aria-hidden="true"><i></i></span>
+    <div class="plug-hub"><h3>Produck</h3><p>Finds who can do it, and keeps the logins.</p></div>
+    <ul class="plug-list"></ul>
+  </div>
+  <p class="plug-foot"><button class="button small quiet plug-play" type="button">Play it again</button></p>
+  <table class="brief">
+    <thead><tr><th scope="col">The judges ask for</th><th scope="col">In Preflight</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">A working product</th><td>Give it a real project and you get a real answer in seconds. It also works inside coding agents such as Claude Code, before they run a stranger's code.</td></tr>
+      <tr><th scope="row">Several services in one job</th><td>GitHub, OSV, Firecrawl and Exa, found with Produck's <code>search</code> and used with its <code>execute</code>. One answer decides what to ask next.</td></tr>
+      <tr><th scope="row">It copes when things break</th><td>It tries again, asks someone else, and throws away files that arrive changed. What it couldn't check, it says.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="limits" class="page block limits">
+  <h2>What it can't do</h2>
+  <ul>
+    <li><h3>Promise that something is safe</h3><p>The best result is “Nothing found”. That's why nothing on this page is green.</p></li>
+    <li><h3>Look inside the model's brain</h3><p>A model can be trained to misbehave, and its file would look perfectly normal.</p></li>
+    <li><h3>Run every model it finds</h3><p>In a repo it compares the script inside each model with the original, which takes seconds. The test with the fake key needs a computer you can throw away, so it is a separate, longer test.</p></li>
+    <li><h3>Open every kind of model</h3><p>For now it reads GGUF files, the usual format for models you run on your own computer.</p></li>
+  </ul>
+</section>
 </main>
 
-<footer class="wide foot">
-  <p>No AI model decides anything here. Every verdict comes from fixed rules, and you can read the evidence yourself. “Nothing found” is not a promise: a model can be trained to misbehave, and no test here would show it.</p>
-  <p>GitHub, OSV and Firecrawl are reached through Produck. The front of each model file and its details come straight from Hugging Face.</p>
+<footer>
+  <div class="page">
+    <p class="foot-line">Check it first.</p>
+    <p class="actions"><a class="button" href="#repo">Check a repo</a> <a class="button ghost" href="https://github.com/panshularora/preflight">Get it on GitHub</a></p>
+    <div class="foot-notes">
+      <p>The test with the fake key was recorded on throwaway computers without internet. Built for the Quackathon.</p>
+      <p>Demo model: Qwen3 0.6B (Apache 2.0), run with llama.cpp. Every rigged file here is our own and harmless. Built with help from AI tools.</p>
+    </div>
+  </div>
 </footer>
 </body>
 </html>
